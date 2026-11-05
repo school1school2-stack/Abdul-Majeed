@@ -59,7 +59,7 @@
         .header-left { flex: 1; text-align: left; min-width: 140px; }
         .user-name { margin: 0; color: var(--royal-blue); font-weight: bold; font-size: 1.3rem; }
         
-        /* تنسيق بريد المعلم وزر النسخ */
+/* تنسيق بريد المعلم وزر النسخ */
         .teacher-email-wrapper {
             display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1;
             padding: 3px 8px; border-radius: 8px; font-size: 0.85rem; color: #475569; margin-top: 4px; direction: ltr;
@@ -74,15 +74,16 @@
         .logo-box { background: var(--royal-blue); width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; }
 
         .teacher-icon-bar {
-            width: 100%; max-width: 900px; background: #1e293b; border-radius: 18px; padding: 18px 25px;
+            width: 100%; max-width: 900px; background: #1e293b; border-radius: 18px; padding: 15px 15px;
             display: flex; justify-content: center; align-items: center; box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-            margin-bottom: 25px; box-sizing: border-box; gap: 15px; flex-wrap: wrap; z-index: 999;
+            margin-bottom: 25px; box-sizing: border-box; gap: 10px; flex-wrap: nowrap; z-index: 999;
+            overflow-x: auto;
         }
         .icon-action-btn {
-            background: #334155; color: white; border: 2px solid rgba(255,255,255,0.1); padding: 14px 22px;
+            background: #334155; color: white; border: 2px solid rgba(255,255,255,0.1); padding: 12px 14px;
             border-radius: 14px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column;
-            align-items: center; justify-content: center; gap: 8px; font-family: inherit; font-size: 0.95rem;
-            transition: all 0.3s ease; min-width: 130px; text-align: center;
+            align-items: center; justify-content: center; gap: 6px; font-family: inherit; font-size: 0.85rem;
+            transition: all 0.3s ease; min-width: 110px; text-align: center; flex-shrink: 0;
         }
         .icon-action-btn i { font-size: 1.6rem; margin-bottom: 2px; }
         .icon-action-btn:hover { background: #3b82f6; border-color: #60a5fa; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(59,130,246,0.4); }
