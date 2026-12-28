@@ -311,7 +311,7 @@
         </form>
         <p id="portal-login-message" role="status" aria-live="polite">جاري التحقق من جلسة الدخول...</p>
     </section>
-    <div id="portal-auth-toolbar" class="no-print" hidden><span><i class="fas fa-lock" aria-hidden="true"></i> جلسة مشرف موثقة</span><button type="button" id="portal-logout-btn">تسجيل الخروج</button></div>
+    <div id="portal-auth-toolbar" class="no-print" hidden><span id="portal-role-label"><i class="fas fa-lock" aria-hidden="true"></i> جلسة موثقة</span><button type="button" id="portal-logout-btn">تسجيل الخروج</button></div>
     <div id="cloud-connection-status" class="no-print" role="status" dir="rtl" style="display:none;margin:10px auto;padding:10px 14px;max-width:1100px;border-radius:10px;background:#fff7ed;color:#9a3412;text-align:center;font-size:.9rem;">
         <span id="cloud-status-text">جاري التحقق من اتصال السحابة...</span>
         <button type="button" onclick="location.reload()" style="display:none;margin-inline-start:8px;background:#1e3a8a;color:white;border:0;border-radius:6px;padding:5px 10px;cursor:pointer" id="cloud-retry-btn">إعادة المحاولة</button>
@@ -344,7 +344,13 @@
             <input type="text" id="newTeacherName" class="auth-input" placeholder="اسم المعلم" style="max-width:100%;">
             <input type="email" id="newTeacherEmail" class="auth-input" placeholder="إيميل المعلم" style="max-width:100%;">
             <input type="text" id="newTeacherSubject" class="auth-input" placeholder="المادة الدراسية" style="max-width:100%;">
-            <button class="btn" style="background: var(--success-green); width: 100%; justify-content: center;" onclick="addNewTeacher()"><i class="fas fa-save"></i> حفظ وإضافة المعلم</button>
+            <label for="newTeacherPassword" style="display:block;font-weight:700;margin:10px 0 5px;">كلمة مرور المعلم</label>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+                <input type="password" id="newTeacherPassword" class="auth-input" placeholder="8 أحرف أو أرقام على الأقل" autocomplete="new-password" minlength="8" style="max-width:100%;flex:1;min-width:0;margin-bottom:0">
+                <button type="button" class="btn" style="background:#64748b;flex-shrink:0;" onclick="toggleTeacherPassword()" id="toggleTeacherPasswordBtn"><i class="fas fa-eye"></i> إظهار</button>
+            </div>
+            <p id="teacher-account-status" role="status" style="color:#475569;font-size:.85rem;margin:0 0 12px;">اختر كلمة مرور قوية وسلّمها للمعلم بشكل خاص. لا تُحفظ في سجل المعلمين.</p>
+            <button id="newTeacherSaveBtn" class="btn" style="background: var(--success-green); width: 100%; justify-content: center;" onclick="addNewTeacher()"><i class="fas fa-save"></i> حفظ وإضافة المعلم</button>
             <div id="generated-teacher-link" hidden style="margin-top:14px;border:1px solid #bae6fd;border-radius:12px;padding:12px;background:#eff6ff;">
                 <label for="generated-teacher-url" id="generated-teacher-label" style="display:block;font-weight:700;color:#1e3a8a;margin-bottom:7px;">رابط المعلم</label>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -418,7 +424,7 @@
 
             <hr style="border: 0; border-top: 1px dashed #cbd5e1; margin: 15px 0;">
 
-            <label style="font-weight:bold; color:var(--royal-blue); display:block; margin-bottom:5px;">2. خيار أ: إضافة طالب فردي من السجل العام:</label>
+            <label id="globalSearchLabel" style="font-weight:bold; color:var(--royal-blue); display:block; margin-bottom:5px;">2. خيار أ: إضافة طالب فردي من السجل العام:</label>
             <input type="text" id="globalStudentSearch" class="auth-input" placeholder="🔍 ابحث بالاسم أو الإيميل..." style="max-width:100%; margin-bottom:10px;" oninput="filterGlobalStudentsList(this.value)">
             <div id="global-students-suggestions" style="max-height: 150px; overflow-y: auto; background: white; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 10px; display: none;"></div>
             <input type="text" id="selectedStudentName" class="auth-input" placeholder="اسم الطالب المختار" style="max-width:100%; margin-bottom:10px;" readonly>
@@ -713,7 +719,13 @@
         // عند الحاجة، أضف databaseURL من إعدادات Realtime Database في مشروعك نفسه.
         let fsDb = null, rtdb = null, portalAuth = null, cloudInitError = null, cloudConnected = false;
         const ADMIN_UID = "LjJlI31pzqQB9ZTBmxGCFsc9qtg1";
-        let portalInitialized = false;
+        let portalInitialized = false, portalRole = null, portalAuthEpoch = 0, authDenialMessage = '';
+        const routeTeacherEmail = (urlParams.get('teacher') || '').trim().toLowerCase();
+        function isPortalAdmin() { return portalAuth?.currentUser?.uid === ADMIN_UID && portalRole === 'admin'; }
+        function assertPortalAdmin() { if (!isPortalAdmin()) throw new Error('permission-denied'); }
+        function teacherKey(email) { return String(email || '').trim().toLowerCase().replace(/\./g, '_'); }
+        function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function htmlJSArg(value) { return escapeHTML(JSON.stringify(String(value ?? ''))); }
         let examLoaded = false;
         let cloudStatusTimer = null;
         function cloudMessage(message, error = false) {
@@ -746,7 +758,7 @@
             ]).finally(() => clearTimeout(timer));
         }
         function requireCloudConnection() {
-            if (!portalAuth?.currentUser || portalAuth.currentUser.uid !== ADMIN_UID) { throw new Error('permission-denied'); }
+            if (!portalAuth?.currentUser || !['admin','teacher'].includes(portalRole)) { throw new Error('permission-denied'); }
             if (!rtdb || !cloudConnected) {
                 throw new Error('offline');
             }
@@ -942,18 +954,18 @@
 
                     let actionsTd = isViewOnly ? `<td class="no-print col-actions"><span style="color:#64748b; font-size:0.85rem;">[اطلاع فقط]</span></td>` : `
                         <td class="no-print col-actions">
-                            <button class="action-btn btn-review" onclick="openReviewAna('${d.id}')">👁 مراجعة</button>
-                            <button class="action-btn btn-delete" onclick="deleteDocAna('${d.id}')">حذف</button>
+                            <button class="action-btn btn-review" onclick="openReviewAna(${htmlJSArg(d.id)})">👁 مراجعة</button>
+                            <button class="action-btn btn-delete" onclick="deleteDocAna(${htmlJSArg(d.id)})">حذف</button>
                         </td>`;
 
                     rows += `<tr>
-                        <td><strong>${d.name}</strong></td>
-                        <td style="color:var(--accent); font-weight:bold">${d.score}/${d.total}</td>
+                        <td><strong>${escapeHTML(d.name )}</strong></td>
+                        <td style="color:var(--accent); font-weight:bold">${escapeHTML(d.score )}/${escapeHTML(d.total )}</td>
                         ${['est','ikm','swh','arb','sah','math'].map(k => {
-                            let val = s[k] !== undefined ? s[k] : p;
+                            let val = Number(s[k] !== undefined ? s[k] : p); if (!Number.isFinite(val)) val = 0; val = Math.max(0, Math.min(100,val));
                             return `<td>${val}%<div class="prog-circle"><div class="prog-fill" style="width:${val}\%; background:${val<60?'#ef4444':val<80?'#f59e0b':'#10b981'}"></div></div></td>`;
                         }).join('')}
-                        <td>${actualModel}</td>
+                        <td>${escapeHTML(actualModel )}</td>
                         ${actionsTd}
                     </tr>`;
                 }
@@ -972,7 +984,7 @@
             snapshot.forEach(doc => foundModels.add(doc.data().model_id?.toString() || "الجملة الاسمية"));
             let optionsHtml = `<option value="all">🌍 عرض الكل</option>`;
             Array.from(foundModels).sort().forEach(mId => {
-                optionsHtml += `<option value="${mId}">📂 نموذج: ${mId}</option>`;
+                optionsHtml += `<option value="${escapeHTML(mId )}">📂 نموذج: ${escapeHTML(mId )}</option>`;
             });
             dropdown.innerHTML = optionsHtml;
             dropdown.value = selectedModel;
@@ -1004,12 +1016,12 @@
             const top5List = document.getElementById('top5List');
             top5List.innerHTML = "";
             students.slice(0, 5).forEach(st => {
-                top5List.innerHTML += `<li><b>${st.name}</b> <span style="color:#15803d; font-weight:bold;">(${st.score}/${st.total})</span></li>`;
+                top5List.innerHTML += `<li><b>${escapeHTML(st.name )}</b> <span style="color:#15803d; font-weight:bold;">(${escapeHTML(st.score )}/${escapeHTML(st.total )})</span></li>`;
             });
             const bottom5List = document.getElementById('bottom5List');
             bottom5List.innerHTML = "";
             students.slice(-5).reverse().forEach(st => {
-                bottom5List.innerHTML += `<li><b>${st.name}</b> <span style="color:#b91c1c; font-weight:bold;">(${st.score}/${st.total})</span></li>`;
+                bottom5List.innerHTML += `<li><b>${escapeHTML(st.name )}</b> <span style="color:#b91c1c; font-weight:bold;">(${escapeHTML(st.score )}/${escapeHTML(st.total )})</span></li>`;
             });
         }
 
@@ -1051,7 +1063,7 @@
             listContainer.innerHTML = "";
             if (data.answers && data.answers.length > 0) {
                 data.answers.forEach((ans, index) => {
-                    listContainer.innerHTML += `<div class="answer-card-ana ${ans.isCorrect ? 'ans-correct' : 'ans-wrong'}"><strong>س ${index + 1}: ${ans.qText}</strong><br>إجابة الطالب: ${ans.studentAns} <br>الإجابة الصحيحة: ${ans.correctAns} ${ans.isCorrect ? '✅' : '❌'}</div>`;
+                    listContainer.innerHTML += `<div class="answer-card-ana ${ans.isCorrect ? 'ans-correct' : 'ans-wrong'}"><strong>س ${index + 1}: ${escapeHTML(ans.qText )}</strong><br>إجابة الطالب: ${escapeHTML(ans.studentAns )} <br>الإجابة الصحيحة: ${escapeHTML(ans.correctAns )} ${ans.isCorrect ? '✅' : '❌'}</div>`;
                 });
             }
             document.getElementById('review-modal-ana').style.display = 'flex';
@@ -1072,11 +1084,11 @@
                 reportBody.innerHTML += `
                     <tr ${rowStyle}>
                         <td>${i+1}</td>
-                        <td style="text-align:right">${ans.qText || 'سؤال'}</td>
-                        <td>${ans.qType || 'سؤال'}</td>
-                        <td style="direction:ltr; font-weight:bold;">${ans.studentAns || '--'}</td>
-                        <td style="direction:ltr; font-weight:bold;">${ans.correctAns || '--'}</td>
-                        <td>${ans.earnedScore} من ${ans.maxScore}</td>
+                        <td style="text-align:right">${escapeHTML(ans.qText || 'سؤال' )}</td>
+                        <td>${escapeHTML(ans.qType || 'سؤال' )}</td>
+                        <td style="direction:ltr; font-weight:bold;">${escapeHTML(ans.studentAns || '--' )}</td>
+                        <td style="direction:ltr; font-weight:bold;">${escapeHTML(ans.correctAns || '--' )}</td>
+                        <td>${escapeHTML(ans.earnedScore )} من ${escapeHTML(ans.maxScore )}</td>
                     </tr>
                 `;
             });
@@ -1115,6 +1127,7 @@
         }
 
         async function uploadBulkStudents() {
+            if (!isPortalAdmin()) return;
             const rawText = document.getElementById('bulkStudentsInput').value.trim();
             if (!rawText) { alert("الرجاء لصق قائمة الطلاب أولاً!"); return; }
             const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(l => l);
@@ -1139,6 +1152,7 @@
         let allGlobalStudentsCache = [];
         async function loadGlobalStudentsCache() {
             allGlobalStudentsCache = [];
+            if (!isPortalAdmin()) return;
             try {
                 const snap = await fsDb.collection("all_global_students").get();
                 snap.forEach(doc => allGlobalStudentsCache.push(doc.data()));
@@ -1148,6 +1162,13 @@
         function openStudentsManagementModal() {
             loadRegisteredStudents();
             loadGlobalStudentsCache();
+            if (!isPortalAdmin()) {
+                document.getElementById('globalStudentSearch').style.display = 'none';
+                document.getElementById('globalSearchLabel').textContent = '2. خيار أ: إضافة طالب فردياً لفصلك:';
+                const name = document.getElementById('selectedStudentName'), email = document.getElementById('selectedStudentEmail');
+                name.readOnly = false; name.placeholder = 'اسم الطالب';
+                email.readOnly = false; email.placeholder = 'البريد الإلكتروني للطالب';
+            }
             document.getElementById('students-manage-modal').style.display = 'block';
             document.getElementById('modal-overlay').style.display = 'block';
         }
@@ -1158,7 +1179,7 @@
             const matched = allGlobalStudentsCache.filter(st => st.name.toLowerCase().includes(query.toLowerCase()) || st.email.toLowerCase().includes(query.toLowerCase()));
             if (matched.length === 0) { sugBox.style.display = 'none'; return; }
             let html = "";
-            matched.forEach(st => { html += `<div style="padding:8px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9;" onclick="selectGlobalStudent('${st.name}', '${st.email}')"><b>${st.name}</b> (${st.email})</div>`; });
+            matched.forEach(st => { html += `<div style="padding:8px 12px; cursor:pointer; border-bottom:1px solid #f1f5f9;" onclick="selectGlobalStudent(${htmlJSArg(st.name)}, ${htmlJSArg(st.email)})"><b>${escapeHTML(st.name )}</b> (${escapeHTML(st.email )})</div>`; });
             sugBox.innerHTML = html;
             sugBox.style.display = 'block';
         }
@@ -1292,9 +1313,9 @@
                     classesGrid.innerHTML = "";
                     Object.keys(classCounts).sort().forEach(cName => {
                         classesGrid.innerHTML += `
-                            <div class="class-card" onclick="filterStudentsByClass('${cName}')">
+                            <div class="class-card" onclick="filterStudentsByClass(${htmlJSArg(cName)})">
                                 <div class="class-icon"><i class="fas fa-users"></i></div>
-                                <div class="class-name">فصل ${cName}</div>
+                                <div class="class-name">فصل ${escapeHTML(cName )}</div>
                                 <div class="class-count">${classCounts[cName]} طالب</div>
                             </div>
                         `;
@@ -1323,10 +1344,10 @@
             studentsArray.forEach(st => {
                 tbody.innerHTML += `
                     <tr>
-                        <td><b>${st.name}</b></td>
-                        <td style="direction:ltr;">${st.email}</td>
-                        <td>${st.class || '-'}</td>
-                        <td><button class="btn" style="background:#ef4444; padding:4px 8px; font-size:0.8rem;" onclick="deleteRegisteredStudent('${st.id}')">حذف</button></td>
+                        <td><b>${escapeHTML(st.name )}</b></td>
+                        <td style="direction:ltr;">${escapeHTML(st.email )}</td>
+                        <td>${escapeHTML(st.class || '-' )}</td>
+                        <td><button class="btn" style="background:#ef4444; padding:4px 8px; font-size:0.8rem;" onclick="deleteRegisteredStudent(${htmlJSArg(st.id)})">حذف</button></td>
                     </tr>
                 `;
             });
@@ -1337,7 +1358,7 @@
             renderStudentsTable(filtered);
             
             const titleEl = document.getElementById('students-list-title');
-            if (titleEl) titleEl.innerHTML = `<i class="fas fa-users"></i> طلاب فصل: <span style="color:var(--accent);">${className}</span> (${filtered.length} طالب)`;
+            if (titleEl) titleEl.innerHTML = `<i class="fas fa-users"></i> طلاب فصل: <span style="color:var(--accent);">${escapeHTML(className )}</span> (${filtered.length} طالب)`;
             
             const btnShowAll = document.getElementById('show-all-classes-btn');
             if (btnShowAll) btnShowAll.style.display = 'inline-flex';
@@ -1489,19 +1510,19 @@
                     <i class="fas fa-times-circle remove-btn" style="color:#cbd5e1; cursor:pointer; font-size:1.3rem;" onclick="this.closest('.question-card').remove();updateNumbers();saveAll();"></i>
                 </div>
                 <div class="q-area">
-                    ${selectedType === 'استخرج من النص' ? `<div class="estieab-box" ${isStudent ? 'contenteditable="false"' : 'contenteditable="true" oninput="saveAll()"'}>${qTextAreaVal || "أدخل النص المراد الاستخراج منه هنا..."}</div>` : ''}
-                    ${isStudent ? `<div class="q-text-input" style="cursor:default;">${qTextVal}</div>` : `<textarea class="q-text-input q-main" placeholder="اكتب السؤال هنا..." oninput="autoResizeTextarea(this); saveAll();">${qTextVal}</textarea>`}
+                    ${selectedType === 'استخرج من النص' ? `<div class="estieab-box" style="white-space:pre-wrap" ${isStudent ? 'contenteditable="false"' : 'contenteditable="true" oninput="saveAll()"'}>${escapeHTML(qTextAreaVal || "أدخل النص المراد الاستخراج منه هنا..." )}</div>` : ''}
+                    ${isStudent ? `<div class="q-text-input" style="cursor:default;">${escapeHTML(qTextVal )}</div>` : `<textarea class="q-text-input q-main" placeholder="اكتب السؤال هنا..." oninput="autoResizeTextarea(this); saveAll();">${escapeHTML(qTextVal )}</textarea>`}
                 </div>
                 <div class="ans-grid-area">${renderOptionsByType(selectedType, data, isStudent)}</div>
                 <div class="correct-ans-box admin-only" style="display:${selectedType.includes('مزاوجة') ? 'none' : 'flex'};">
-                    <input type="text" placeholder="${selectedType.includes('مزاوجة') ? 'مفتاح الإجابة' : 'الإجابة الصحيحة'}" class="correct-input ans-val" value="${correctAnsVal}" oninput="saveAll()">
+                    <input type="text" placeholder="${selectedType.includes('مزاوجة') ? 'مفتاح الإجابة' : 'الإجابة الصحيحة'}" class="correct-input ans-val" value="${escapeHTML(correctAnsVal )}" oninput="saveAll()">
                     <div style="display:${selectedType.includes('مزاوجة') ? 'none' : 'flex'}; align-items:center; gap:5px; white-space:nowrap;">
                         <span style="font-size:0.85rem; font-weight:bold; color:#166534;">درجة السؤال:</span>
-                        <input type="number" min="0.5" step="0.5" class="q-score-input" value="${qScoreVal}" oninput="saveAll()">
+                        <input type="number" min="0.5" step="0.5" class="q-score-input" value="${escapeHTML(qScoreVal )}" oninput="saveAll()">
                     </div>
                 </div>
-                <input type="hidden" class="hidden-correct-ans" value="${correctAnsVal}">
-                <input type="hidden" class="hidden-q-text" value="${qTextVal}">
+                <input type="hidden" class="hidden-correct-ans" value="${escapeHTML(correctAnsVal )}">
+                <input type="hidden" class="hidden-q-text" value="${escapeHTML(qTextVal )}">
             `;
             container.appendChild(card);
             bindOptionClickEvents(card, isStudent);
@@ -1595,12 +1616,12 @@
                     leftRows += `
                         <div class="matching-row-item">
                             ${!isStudent ? `
-                                <input type="text" class="matching-input-field opt-left" value="${item}" placeholder="فقرة ${idx+1}" oninput="saveAll()">
-                                <input type="number" step="0.5" class="matching-score-field sub-score-input" value="${scoreVal}" oninput="updateMatchingTotalScore(this); saveAll();">
-                                <input type="text" class="matching-ans-key-field key-input" value="${keyVal}" placeholder="رقم الإجابة" oninput="updateMatchingTotalScore(this); saveAll();">
+                                <input type="text" class="matching-input-field opt-left" value="${escapeHTML(item )}" placeholder="فقرة ${idx+1}" oninput="saveAll()">
+                                <input type="number" step="0.5" class="matching-score-field sub-score-input" value="${escapeHTML(scoreVal )}" oninput="updateMatchingTotalScore(this); saveAll();">
+                                <input type="text" class="matching-ans-key-field key-input" value="${escapeHTML(keyVal )}" placeholder="رقم الإجابة" oninput="updateMatchingTotalScore(this); saveAll();">
                             ` : `
-                                <input type="text" class="matching-ans-input" data-left-idx="${idx}" oninput="validateMatchingStudentInput(this, ${rightOpts.length})" value="${sVal}" style="width:50px; text-align:center; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-weight:bold;" maxlength="1">
-                                <span style="flex:1;">${cleanItemText}</span>
+                                <input type="text" class="matching-ans-input" data-left-idx="${idx}" oninput="validateMatchingStudentInput(this, ${rightOpts.length})" value="${escapeHTML(sVal )}" style="width:50px; text-align:center; padding:6px; border:1px solid #cbd5e1; border-radius:6px; font-weight:bold;" maxlength="1">
+                                <span style="flex:1;">${escapeHTML(cleanItemText )}</span>
                             `}
                         </div>`;
                 });
@@ -1610,7 +1631,7 @@
                     rightRows += `
                         <div class="matching-row-item">
                             <span class="matching-num-badge">${idx+1}.</span>
-                            ${!isStudent ? `<input type="text" class="matching-input-field opt-right" value="${item}" placeholder="إجابة ${idx+1}" oninput="saveAll()">` : `<span style="flex:1;">${item}</span>`}
+                            ${!isStudent ? `<input type="text" class="matching-input-field opt-right" value="${escapeHTML(item )}" placeholder="إجابة ${idx+1}" oninput="saveAll()">` : `<span style="flex:1;">${escapeHTML(item )}</span>`}
                         </div>`;
                 });
 
@@ -1640,8 +1661,8 @@
                         </div>
                     </div>
                     ${controlButtons}
-                    <input type="hidden" class="ans-val" value="${data?.ans || ''}">
-                    <input type="hidden" class="q-score-input" value="${data?.score || 1}">
+                    <input type="hidden" class="ans-val" value="${escapeHTML(data?.ans || '' )}">
+                    <input type="hidden" class="q-score-input" value="${escapeHTML(data?.score || 1 )}">
                 `;
             } else if (type === 'عددّد (نقاط متعددة)') {
                 let enumItems = data?.opts ? data.opts : ['', ''];
@@ -1654,11 +1675,11 @@
                 enumItems.forEach((item, idx) => {
                     let sVal = studentAns[idx] || '';
                     let subScoreVal = subScores[idx] !== undefined ? subScores[idx] : 1;
-                    html += `<div class="matching-row-item" data-subscore="${subScoreVal}" data-enum-target="${item.replace(/"/g, '&quot;')}">
+                    html += `<div class="matching-row-item" data-subscore="${escapeHTML(subScoreVal )}" data-enum-target="${escapeHTML(item)}">
                         <span class="matching-num-badge">${idx+1}.</span>
-                        ${!isStudent ? `<input type="text" class="matching-input-field enum-label-input" value="${item}" placeholder="مفتاح الإجابة لهذا العنصر" oninput="saveAll()">` : `<span style="flex:1;">عنصر ${idx+1}</span>`}
-                        ${!isStudent ? `<input type="number" min="0.5" step="0.5" class="matching-score-field sub-score-input" value="${subScoreVal}" oninput="saveAll()" title="درجة هذا العنصر">` : ``}
-                        <input type="text" class="matching-input-field enum-ans-input" data-enum-idx="${idx}" ${isStudent ? 'oninput="this.closest(\'.question-card\').classList.remove(\'unanswered-alert\')"' : 'disabled placeholder="مربع إجابة الطالب للعنصر"'} value="${sVal}">
+                        ${!isStudent ? `<input type="text" class="matching-input-field enum-label-input" value="${escapeHTML(item )}" placeholder="مفتاح الإجابة لهذا العنصر" oninput="saveAll()">` : `<span style="flex:1;">عنصر ${idx+1}</span>`}
+                        ${!isStudent ? `<input type="number" min="0.5" step="0.5" class="matching-score-field sub-score-input" value="${escapeHTML(subScoreVal )}" oninput="saveAll()" title="درجة هذا العنصر">` : ``}
+                        <input type="text" class="matching-input-field enum-ans-input" data-enum-idx="${idx}" ${isStudent ? 'oninput="this.closest(\'.question-card\').classList.remove(\'unanswered-alert\')"' : 'disabled placeholder="مربع إجابة الطالب للعنصر"'} value="${escapeHTML(sVal )}">
                     </div>`;
                 });
 
@@ -1675,7 +1696,7 @@
                 const readonlyAttr = isStudent ? 'oninput="this.closest(\'.question-card\').classList.remove(\'unanswered-alert\')"' : 'disabled placeholder="مربع إجابة الطالب التحريرية..."';
                 return `<div>
                     <label style="display:block; font-weight:bold; color:#0284c7; margin-bottom:5px; font-size:0.9rem;">إجابة الطالب التحريرية:</label>
-                    <textarea class="student-answer-textarea" ${readonlyAttr}>${studentVal}</textarea>
+                    <textarea class="student-answer-textarea" ${readonlyAttr}>${escapeHTML(studentVal )}</textarea>
                 `;
             } else if (type === 'صح وخطأ') {
                 let opts = ['صح', 'خطأ'];
@@ -1693,7 +1714,7 @@
                     h+= `
                     <div class="opt-pair-row">
                         <span class="opt-label">${labels[i]}</span>
-                        <input type="text" class="opt-word opt" ${isStudent ? 'readonly style="background:transparent; cursor:pointer; pointer-events:none;"' : ''} placeholder="خيار ${i+1}" value="${opts[i]||''}" oninput="saveAll()">
+                        <input type="text" class="opt-word opt" ${isStudent ? 'readonly style="background:transparent; cursor:pointer; pointer-events:none;"' : ''} placeholder="خيار ${i+1}" value="${escapeHTML(opts[i]||'' )}" oninput="saveAll()">
                     </div>`;
                 }
                 return h + '</div>';
@@ -1838,7 +1859,7 @@
             const cDiv = listEl.querySelector('div');
             querySnap.forEach(doc => {
                 let data = doc.data();
-                cDiv.innerHTML += `<div class="cloud-item"><b>نموذج: ${data.model_id} | الدرجة: ${data.score}/${data.total}</b></div>`;
+                cDiv.innerHTML += `<div class="cloud-item"><b>نموذج: ${escapeHTML(data.model_id )} | الدرجة: ${escapeHTML(data.score )}/${escapeHTML(data.total )}</b></div>`;
             });
         }
 
@@ -1948,7 +1969,7 @@
                 if(keys.length === 0) { listContainer.innerHTML = "<p style='text-align:center; padding:20px;'>لا توجد نماذج محفوظة.</p>"; }
                 else {
                     keys.forEach(name => {
-                        listContainer.innerHTML += `<div class="cloud-item"><b>${name}</b><button class="btn" style="background:#a855f7; padding:6px 12px;" onclick="openModel('${name}')">فتح</button></div>`;
+                        listContainer.innerHTML += `<div class="cloud-item"><b>${escapeHTML(name)}</b><button class="btn" style="background:#a855f7; padding:6px 12px;" onclick="openModel(${htmlJSArg(name)})">فتح</button></div>`;
                     });
                 }
                 document.getElementById('cloud-modal').style.display = 'block';
@@ -2051,22 +2072,77 @@
                 prompt('انسخ رابط المعلم:', field.value);
             }
         }
+        function toggleTeacherPassword() {
+            const field = document.getElementById('newTeacherPassword');
+            const button = document.getElementById('toggleTeacherPasswordBtn');
+            field.type = field.type === 'password' ? 'text' : 'password';
+            button.textContent = field.type === 'password' ? 'إظهار' : 'إخفاء';
+        }
         async function addNewTeacher() {
             const name = document.getElementById('newTeacherName').value.trim();
             const email = document.getElementById('newTeacherEmail').value.trim().toLowerCase();
             const subject = document.getElementById('newTeacherSubject').value.trim();
-            if (!name || !email || !subject) { alert("الرجاء تعبئة جميع الحقول!"); return; }
+            const passwordField = document.getElementById('newTeacherPassword');
+            const button = document.getElementById('newTeacherSaveBtn');
+            const status = document.getElementById('teacher-account-status');
+            if (!name || !email || !subject || passwordField.value.length < 8) {
+                alert('أكمل الاسم والبريد والمادة وكلمة مرور من 8 أحرف على الأقل.'); return;
+            }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || /[#$\[\]\/]/.test(email)) {
+                alert('البريد الإلكتروني غير صالح.'); return;
+            }
+            let secondaryApp = null, newUser = null, accountRef = null, registrySaved = false;
+            button.disabled = true;
+            status.textContent = 'جاري إنشاء الحساب وحفظ صلاحيات المعلم...';
             try {
+                assertPortalAdmin();
                 requireCloudConnection();
-                await rtdb.ref('teachers_registry/' + email.replace(/\./g, '_')).set({ name, email, subject });
+                const ref = rtdb.ref('teachers_registry/' + teacherKey(email));
+                const old = await timedCloudRead(ref);
+                if (old.exists() && (old.val().uid || old.val().email !== email)) {
+                    throw new Error('teacher-account-already-linked');
+                }
+                secondaryApp = firebase.initializeApp(firebaseConfig, 'teacher-provision-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+                const secondaryAuth = secondaryApp.auth();
+                await secondaryAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const credential = await secondaryAuth.createUserWithEmailAndPassword(email, passwordField.value);
+                newUser = credential.user;
+                // Primary session is still the admin; passwords are never copied to either DB.
+                assertPortalAdmin();
+                accountRef = fsDb.collection('teacher_accounts').doc(newUser.uid);
+                await accountRef.set({email, active:true});
+                await ref.set({name, email, subject, uid:newUser.uid, active:true});
+                registrySaved = true;
                 displayTeacherLink(name, email);
-                alert("تمت إضافة المعلم بنجاح! رابط المعلم جاهز للنسخ.");
-                document.getElementById('newTeacherName').value = "";
-                document.getElementById('newTeacherEmail').value = "";
-                document.getElementById('newTeacherSubject').value = "";
+                status.textContent = 'تم إنشاء الحساب وربطه بالسحابة. الرابط جاهز للنسخ.';
+                document.getElementById('newTeacherName').value = '';
+                document.getElementById('newTeacherEmail').value = '';
+                document.getElementById('newTeacherSubject').value = '';
                 loadTeachersRegistry();
-            } catch (e) {
-                cloudFailed(e, 'حفظ المعلم'); alert(cloudErrorText(e));
+                alert('تم إنشاء حساب المعلم وحفظ بياناته. أرسل له الرابط وكلمة المرور بشكل خاص.');
+            } catch(e) {
+                if (!registrySaved && newUser) {
+                    if (accountRef) { try { await accountRef.delete(); } catch(cleanup) { console.error('تنظيف سجل الحساب', cleanup); } }
+                    try { await newUser.delete(); } catch(cleanup) { console.error('تنظيف حساب المصادقة', cleanup); }
+                }
+                let msg = e.message === 'teacher-account-already-linked'
+                    ? 'المعلم مرتبط بحساب بالفعل، أو البريد يتعارض مع سجل موجود. استخدم رابط المعلم الحالي.'
+                    : e.code === 'auth/email-already-in-use'
+                    ? 'هذا البريد له حساب مصادقة موجود. لا يمكن إنشاء كلمة مرور جديدة له من هنا؛ استخدم إعادة التعيين من Firebase.'
+                    : e.code && e.code.startsWith('auth/') ? portalAuthError(e) : cloudErrorText(e);
+                status.textContent = 'لم يكتمل الحفظ: ' + msg;
+                console.error('إنشاء حساب المعلم', e);
+                alert(status.textContent);
+            } finally {
+                // إغلاق جلسة الإنشاء الثانوية حتى لا تبقى بيانات دخول المعلم في المتصفح.
+                if (secondaryApp) {
+                    try { await secondaryApp.auth().signOut(); } catch(e) { console.error(e); }
+                    try { await secondaryApp.delete(); } catch(e) { console.error(e); }
+                }
+                passwordField.value = '';
+                passwordField.type = 'password';
+                document.getElementById('toggleTeacherPasswordBtn').textContent = 'إظهار';
+                button.disabled = false;
             }
         }
 
@@ -2085,6 +2161,7 @@
             const subject = document.getElementById('editTeacherSubject').value.trim();
             if (!name || !subject) { alert("الرجاء تعبئة جميع الحقول المطلوبة."); return; }
             try {
+                assertPortalAdmin();
                 requireCloudConnection();
                 await rtdb.ref('teachers_registry/' + key).update({ name, subject });
                 alert("تم تعديل بيانات المعلم بنجاح! 🌟");
@@ -2098,8 +2175,17 @@
         async function deleteTeacher(key, teacherName) {
             if (confirm(`هل أنت متأكد من حذف المعلم (${teacherName}) من النظام؟`)) {
                 try {
+                    assertPortalAdmin();
                     requireCloudConnection();
-                await rtdb.ref('teachers_registry/' + key).remove();
+                    const ref = rtdb.ref('teachers_registry/' + key);
+                    const existing = await timedCloudRead(ref);
+                    const teacherUid = existing.val()?.uid;
+                    // إلغاء صلاحيات Firestore وRTDB، دون حذف الاختبارات أو حساب المصادقة نفسه.
+                    if (teacherUid) {
+                        await ref.update({active:false});
+                        await fsDb.collection('teacher_accounts').doc(teacherUid).delete();
+                    }
+                    await ref.remove();
                     alert("تم حذف المعلم بنجاح!");
                     loadTeachersRegistry();
                 } catch (e) {
@@ -2125,6 +2211,7 @@
         }
 
         function loadTeachersRegistry() {
+            if (!isPortalAdmin()) return;
             const tbody = document.getElementById('teachers-table-body');
             if (!tbody) return;
             tbody.innerHTML = `<tr><td colspan="5">جاري التحميل...</td></tr>`;
@@ -2159,6 +2246,10 @@
                     });
                     select.addEventListener('change', () => handleTeacherAction(select, k, t.name, t.email, t.subject));
                     actionCell.appendChild(select);
+                    const accountStatus = document.createElement('small');
+                    accountStatus.style.cssText = 'display:block;margin-top:5px;color:' + (t.uid && t.active === true ? '#15803d' : '#b45309');
+                    accountStatus.textContent = t.uid && t.active === true ? 'حساب مفعل' : 'لم يربط بحساب دخول';
+                    actionCell.appendChild(accountStatus);
                     tbody.appendChild(row);
                 });
             }).catch(e => {
@@ -2168,9 +2259,17 @@
         }
 
         function loadQuestions() {
-            if (cloudInitError) return;
-            const teacherEmailParam = urlParams.get('teacher');
+            if (cloudInitError || !portalRole) return;
+            const teacherEmailParam = routeTeacherEmail;
             const examId = urlParams.get('exam');
+            if (portalRole === 'teacher' && teacherEmailParam !== portalAuth.currentUser?.email?.toLowerCase()) {
+                cloudMessage('هذا الرابط لا يخص حساب المعلم المسجل.', true);
+                return;
+            }
+            if (portalRole === 'teacher' && examId) {
+                cloudMessage('هذا رابط اختبار للطلاب. دخول الطلاب يحتاج إلى صلاحيات مستقلة.', true);
+                return;
+            }
 
             if (isViewOnly) document.body.classList.add('view-only-mode');
             document.querySelectorAll('.teacher-only').forEach(el => el.style.display = 'none');
@@ -2258,67 +2357,87 @@
             return 'تعذر تسجيل الدخول: ' + (code || 'خطأ غير معروف');
         }
 
+        async function verifiedPortalRole(user) {
+            if (user.uid === ADMIN_UID) return 'admin';
+            const email = (user.email || '').trim().toLowerCase();
+            if (!email || (routeTeacherEmail && routeTeacherEmail !== email)) throw new Error('هذا الرابط مخصص لمعـلم آخر.');
+            const accountSnap = await fsDb.collection('teacher_accounts').doc(user.uid).get({source:'server'});
+            const account = accountSnap.data();
+            if (!accountSnap.exists || !account || account.active !== true || account.email !== email) {
+                throw new Error('هذا الحساب غير معتمد كمعلم.');
+            }
+            const snap = await timedCloudRead(rtdb.ref('teachers_registry/' + teacherKey(email)));
+            const t = snap.val();
+            if (!t || t.uid !== user.uid || t.active !== true || t.email !== email) {
+                throw new Error('حساب المعلم غير مفعل في سجل المنصة.');
+            }
+            return 'teacher';
+        }
         async function initializePortalAuth() {
             const loginForm = document.getElementById('portal-login-form');
             const button = document.getElementById('portal-login-submit');
             const loginPanel = document.getElementById('portal-admin-login');
             const toolbar = document.getElementById('portal-auth-toolbar');
+            const emailField = document.getElementById('portal-login-email');
+            if (routeTeacherEmail) {
+                document.getElementById('portal-login-title').textContent = urlParams.has('exam') ? 'دخول المنصة' : 'دخول المعلم';
+                emailField.value = routeTeacherEmail;
+                emailField.readOnly = true;
+            }
             if (cloudInitError || !portalAuth) {
                 portalLoginMessage('تعذرت تهيئة Firebase. تحقق من الاتصال وأعد تحميل الصفحة.', true);
                 return;
             }
-            try {
-                await portalAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-            } catch (e) {
-                portalLoginMessage(portalAuthError(e), true);
-                return;
-            }
+            try { await portalAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION); }
+            catch(e) { portalLoginMessage(portalAuthError(e), true); return; }
             loginForm.addEventListener('submit', async event => {
                 event.preventDefault();
                 button.disabled = true;
-                portalLoginMessage('جاري تسجيل الدخول...');
-                const email = document.getElementById('portal-login-email').value.trim();
+                authDenialMessage = '';
+                portalLoginMessage('جاري التحقق من الحساب...');
                 const password = document.getElementById('portal-login-password');
-                try {
-                    const credentials = await portalAuth.signInWithEmailAndPassword(email, password.value);
-                    if (credentials.user.uid !== ADMIN_UID) {
-                        await portalAuth.signOut();
-                        portalLoginMessage('هذا الحساب لا يملك صلاحية المشرف.', true);
-                    }
-                } catch (e) {
-                    portalLoginMessage(portalAuthError(e), true);
-                } finally {
-                    password.value = '';
-                    button.disabled = false;
-                }
+                try { await portalAuth.signInWithEmailAndPassword(emailField.value.trim(), password.value); }
+                catch(e) { portalLoginMessage(portalAuthError(e), true); button.disabled = false; }
+                finally { password.value = ''; }
             });
             document.getElementById('portal-logout-btn').addEventListener('click', async () => {
-                // إلغاء الجلسة ثم إعادة التحميل لمسح البيانات المعروضة سابقاً.
                 try { await portalAuth.signOut(); location.reload(); }
-                catch (e) { cloudFailed(e, 'تسجيل الخروج'); }
+                catch(e) { cloudFailed(e, 'تسجيل الخروج'); }
             });
             portalAuth.onAuthStateChanged(async user => {
-                if (!user || user.uid !== ADMIN_UID) {
+                const epoch = ++portalAuthEpoch;
+                portalRole = null;
+                if (!user) {
                     document.body.classList.add('portal-auth-locked');
-                    toolbar.hidden = true;
-                    loginPanel.hidden = false;
+                    toolbar.hidden = true; loginPanel.hidden = false;
                     if (portalInitialized) { location.reload(); return; }
                     button.disabled = false;
-                    if (user) {
-                        try { await portalAuth.signOut(); }
-                        catch (e) { portalLoginMessage(portalAuthError(e), true); return; }
-                        portalLoginMessage('هذا الحساب غير معتمد كمشرف.', true);
-                    } else {
-                        portalLoginMessage('أدخل بريد المشرف وكلمة مروره.');
-                    }
+                    portalLoginMessage(authDenialMessage || (routeTeacherEmail ? 'أدخل كلمة مرور المعلم.' : 'أدخل بريد الحساب وكلمة المرور.'), Boolean(authDenialMessage));
                     return;
                 }
-                loginPanel.hidden = true;
-                toolbar.hidden = false;
-                document.body.classList.remove('portal-auth-locked');
-                if (!portalInitialized) {
-                    portalInitialized = true;
-                    loadQuestions();
+                button.disabled = true;
+                try {
+                    const role = await verifiedPortalRole(user);
+                    if (epoch !== portalAuthEpoch || portalAuth.currentUser?.uid !== user.uid) return;
+                    portalRole = role;
+                    if (role === 'teacher' && !routeTeacherEmail) {
+                        location.replace(generateTeacherLink(user.email)); return;
+                    }
+                    document.getElementById('portal-role-label').textContent = role === 'admin' ? 'جلسة مشرف موثقة' : 'جلسة معلم موثقة';
+                    loginPanel.hidden = true; toolbar.hidden = false;
+                    document.body.classList.remove('portal-auth-locked');
+                    if (!portalInitialized) {
+                        portalInitialized = true;
+                        loadQuestions();
+                    }
+                } catch(e) {
+                    if (epoch !== portalAuthEpoch) return;
+                    authDenialMessage = 'تعذر السماح بالدخول: ' + (e.code ? cloudErrorText(e) : e.message);
+                    document.body.classList.add('portal-auth-locked');
+                    toolbar.hidden = true; loginPanel.hidden = false;
+                    portalLoginMessage(authDenialMessage, true);
+                    try { await portalAuth.signOut(); } catch(err) { portalLoginMessage(portalAuthError(err), true); }
+                    button.disabled = false;
                 }
             }, e => { portalLoginMessage(portalAuthError(e), true); button.disabled = false; });
         }
