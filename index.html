@@ -13,6 +13,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- مكتبات Firebase الإصدار 8 المتوافقة مع النظام الموحد -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -282,9 +283,35 @@
             body { background: white; padding: 0; }
             .counselor-container { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 0; }
         }
+            /* شاشة المصادقة: لا تظهر أي لوحة قبل التحقق من المشرف. */
+        body.portal-auth-locked > :not(#portal-admin-login):not(script) { display:none !important; }
+        #portal-admin-login { max-width:440px; margin:clamp(35px,12vh,110px) auto; padding:26px; background:white; border:1px solid #e2e8f0; border-radius:20px; box-shadow:0 10px 35px #0f172a14; text-align:right; }
+        #portal-admin-login[hidden], #portal-auth-toolbar[hidden] { display:none !important; }
+        #portal-admin-login h2 { color:var(--royal-blue); margin:0 0 10px; text-align:center; }
+        #portal-admin-login label { display:block; margin:12px 0 5px; font-weight:700; }
+        #portal-admin-login input { width:100%; padding:13px; border:1px solid #cbd5e1; border-radius:9px; box-sizing:border-box; font:inherit; direction:ltr; }
+        #portal-admin-login button { width:100%; margin-top:18px; padding:12px; border:0; border-radius:9px; background:#1e3a8a; color:white; font:inherit; font-weight:700; cursor:pointer; }
+        #portal-admin-login button:disabled { opacity:.6; cursor:wait; }
+        #portal-login-message { color:#475569; margin:12px 0 0; font-size:.9rem; line-height:1.6; }
+        #portal-auth-toolbar { margin:8px auto; max-width:1100px; display:flex; align-items:center; justify-content:space-between; gap:8px; background:white; border:1px solid #e2e8f0; border-radius:10px; padding:8px 14px; color:#166534; font-weight:700; }
+        #portal-auth-toolbar button { background:#475569;color:white;border:0;border-radius:7px;padding:7px 12px;cursor:pointer;font:inherit; }
+        @media print { #portal-admin-login, #portal-auth-toolbar { display:none !important; } }
     </style>
 </head>
-<body>
+<body class="portal-auth-locked">
+    <section id="portal-admin-login" dir="rtl" aria-labelledby="portal-login-title">
+        <h2 id="portal-login-title"><i class="fas fa-user-shield" aria-hidden="true"></i> دخول المشرف</h2>
+        <p style="text-align:center;color:#64748b;margin:0 0 18px">المنصة مرتبطة بسحابة Malmen</p>
+        <form id="portal-login-form">
+            <label for="portal-login-email">البريد الإلكتروني</label>
+            <input id="portal-login-email" type="email" autocomplete="username" required>
+            <label for="portal-login-password">كلمة المرور</label>
+            <input id="portal-login-password" type="password" autocomplete="current-password" required>
+            <button id="portal-login-submit" type="submit" disabled>دخول</button>
+        </form>
+        <p id="portal-login-message" role="status" aria-live="polite">جاري التحقق من جلسة الدخول...</p>
+    </section>
+    <div id="portal-auth-toolbar" class="no-print" hidden><span><i class="fas fa-lock" aria-hidden="true"></i> جلسة مشرف موثقة</span><button type="button" id="portal-logout-btn">تسجيل الخروج</button></div>
     <div id="cloud-connection-status" class="no-print" role="status" dir="rtl" style="display:none;margin:10px auto;padding:10px 14px;max-width:1100px;border-radius:10px;background:#fff7ed;color:#9a3412;text-align:center;font-size:.9rem;">
         <span id="cloud-status-text">جاري التحقق من اتصال السحابة...</span>
         <button type="button" onclick="location.reload()" style="display:none;margin-inline-start:8px;background:#1e3a8a;color:white;border:0;border-radius:6px;padding:5px 10px;cursor:pointer" id="cloud-retry-btn">إعادة المحاولة</button>
@@ -676,7 +703,9 @@
 
         // لا يتم تغيير المشروع أو مسارات البيانات أو صلاحيات Firebase.
         // عند الحاجة، أضف databaseURL من إعدادات Realtime Database في مشروعك نفسه.
-        let fsDb = null, rtdb = null, cloudInitError = null, cloudConnected = false;
+        let fsDb = null, rtdb = null, portalAuth = null, cloudInitError = null, cloudConnected = false;
+        const ADMIN_UID = "fRC25bQCACYoxEuK04U6rNXzCdL2";
+        let portalInitialized = false;
         let examLoaded = false;
         let cloudStatusTimer = null;
         function cloudMessage(message, error = false) {
@@ -709,15 +738,17 @@
             ]).finally(() => clearTimeout(timer));
         }
         function requireCloudConnection() {
+            if (!portalAuth?.currentUser || portalAuth.currentUser.uid !== ADMIN_UID) { throw new Error('permission-denied'); }
             if (!rtdb || !cloudConnected) {
                 throw new Error('offline');
             }
         }
         try {
-            if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.database) {
+            if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.database || !firebase.auth) {
                 throw new Error('لم تُحمّل مكتبات Firebase؛ تحقق من الإنترنت وإعدادات المتصفح.');
             }
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            portalAuth = firebase.auth();
             fsDb = firebase.firestore();
             rtdb = firebase.database();
             cloudMessage('جاري التحقق من اتصال Firebase...');
@@ -2169,7 +2200,87 @@
             }
         }
 
-        window.onload = function() { loadQuestions(); };
+        // لا يتم حفظ كلمة المرور في HTML أو التخزين المحلي.
+        function portalLoginMessage(message, error = false) {
+            const el = document.getElementById('portal-login-message');
+            el.textContent = message;
+            el.style.color = error ? '#b91c1c' : '#475569';
+        }
+
+        function portalAuthError(e) {
+            const code = e?.code || '';
+            if (code === 'auth/operation-not-allowed') return 'فعّل Email/Password في Firebase Authentication أولاً.';
+            if (code === 'auth/network-request-failed') return 'تعذر الاتصال بخدمة المصادقة. تحقق من الإنترنت.';
+            if (code === 'auth/too-many-requests') return 'محاولات كثيرة. يرجى الانتظار قبل المحاولة مجدداً.';
+            if (['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email','auth/invalid-login-credentials'].includes(code)) return 'تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور.';
+            return 'تعذر تسجيل الدخول: ' + (code || 'خطأ غير معروف');
+        }
+
+        async function initializePortalAuth() {
+            const loginForm = document.getElementById('portal-login-form');
+            const button = document.getElementById('portal-login-submit');
+            const loginPanel = document.getElementById('portal-admin-login');
+            const toolbar = document.getElementById('portal-auth-toolbar');
+            if (cloudInitError || !portalAuth) {
+                portalLoginMessage('تعذرت تهيئة Firebase. تحقق من الاتصال وأعد تحميل الصفحة.', true);
+                return;
+            }
+            try {
+                await portalAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+            } catch (e) {
+                portalLoginMessage(portalAuthError(e), true);
+                return;
+            }
+            loginForm.addEventListener('submit', async event => {
+                event.preventDefault();
+                button.disabled = true;
+                portalLoginMessage('جاري تسجيل الدخول...');
+                const email = document.getElementById('portal-login-email').value.trim();
+                const password = document.getElementById('portal-login-password');
+                try {
+                    const credentials = await portalAuth.signInWithEmailAndPassword(email, password.value);
+                    if (credentials.user.uid !== ADMIN_UID) {
+                        await portalAuth.signOut();
+                        portalLoginMessage('هذا الحساب لا يملك صلاحية المشرف.', true);
+                    }
+                } catch (e) {
+                    portalLoginMessage(portalAuthError(e), true);
+                } finally {
+                    password.value = '';
+                    button.disabled = false;
+                }
+            });
+            document.getElementById('portal-logout-btn').addEventListener('click', async () => {
+                // إلغاء الجلسة ثم إعادة التحميل لمسح البيانات المعروضة سابقاً.
+                try { await portalAuth.signOut(); location.reload(); }
+                catch (e) { cloudFailed(e, 'تسجيل الخروج'); }
+            });
+            portalAuth.onAuthStateChanged(async user => {
+                if (!user || user.uid !== ADMIN_UID) {
+                    document.body.classList.add('portal-auth-locked');
+                    toolbar.hidden = true;
+                    loginPanel.hidden = false;
+                    if (portalInitialized) { location.reload(); return; }
+                    button.disabled = false;
+                    if (user) {
+                        try { await portalAuth.signOut(); }
+                        catch (e) { portalLoginMessage(portalAuthError(e), true); return; }
+                        portalLoginMessage('هذا الحساب غير معتمد كمشرف.', true);
+                    } else {
+                        portalLoginMessage('أدخل بريد المشرف وكلمة مروره.');
+                    }
+                    return;
+                }
+                loginPanel.hidden = true;
+                toolbar.hidden = false;
+                document.body.classList.remove('portal-auth-locked');
+                if (!portalInitialized) {
+                    portalInitialized = true;
+                    loadQuestions();
+                }
+            }, e => { portalLoginMessage(portalAuthError(e), true); button.disabled = false; });
+        }
+        window.onload = function() { initializePortalAuth(); };
     </script>
 </body>
 </html>
