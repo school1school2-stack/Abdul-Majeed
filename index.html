@@ -285,6 +285,10 @@
     </style>
 </head>
 <body>
+    <div id="cloud-connection-status" class="no-print" role="status" dir="rtl" style="display:none;margin:10px auto;padding:10px 14px;max-width:1100px;border-radius:10px;background:#fff7ed;color:#9a3412;text-align:center;font-size:.9rem;">
+        <span id="cloud-status-text">جاري التحقق من اتصال السحابة...</span>
+        <button type="button" onclick="location.reload()" style="display:none;margin-inline-start:8px;background:#1e3a8a;color:white;border:0;border-radius:6px;padding:5px 10px;cursor:pointer" id="cloud-retry-btn">إعادة المحاولة</button>
+    </div>
 
     <script>
         const themes = [{ bg: "#f8fafc", primary: "#1e3a8a", purple: "#7c3aed", text: "#1e293b", card: "#ffffff", border: "#e2e8f0" }];
@@ -668,12 +672,71 @@
             appId: "1:593036424543:web:b2f8f9e8391220ab2e72ea"
         };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
+        // لا يتم تغيير المشروع أو مسارات البيانات أو صلاحيات Firebase.
+        // عند الحاجة، أضف databaseURL من إعدادات Realtime Database في مشروعك نفسه.
+        let fsDb = null, rtdb = null, cloudInitError = null, cloudConnected = false;
+        let examLoaded = false;
+        let cloudStatusTimer = null;
+        function cloudMessage(message, error = false) {
+            const el = document.getElementById('cloud-connection-status');
+            document.getElementById('cloud-status-text').textContent = message;
+            el.style.display = 'block';
+            el.style.background = error ? '#fef2f2' : '#ecfdf5';
+            el.style.color = error ? '#991b1b' : '#166534';
+            document.getElementById('cloud-retry-btn').style.display = error ? 'inline-block' : 'none';
         }
-
-        const fsDb = firebase.firestore();
-        const rtdb = firebase.database();
+        function cloudErrorText(e) {
+            const code = String(e?.code || e?.message || 'unknown');
+            if (/permission.denied|permission_denied|insufficient permissions/i.test(code + ' ' + (e?.message || ''))) {
+                return 'رفضت Firebase الصلاحية (PERMISSION_DENIED). يلزم مراجعة قواعد الأمان وتسجيل الدخول في المشروع، دون فتح البيانات للعامة.';
+            }
+            if (/timeout|unavailable|network|offline|disconnected/i.test(code)) {
+                return 'تعذّر الاتصال بالخادم (' + code + '). تحقق من الإنترنت وعنوان/حالة قاعدة البيانات.';
+            }
+            return 'تعذّر الاتصال أو تنفيذ الطلب: ' + code;
+        }
+        function cloudFailed(e, action) {
+            console.error(action, e);
+            cloudMessage(action + ': ' + cloudErrorText(e), true);
+        }
+        function timedCloudRead(ref) {
+            let timer;
+            return Promise.race([
+                ref.once('value'),
+                new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), 15000); })
+            ]).finally(() => clearTimeout(timer));
+        }
+        function requireCloudConnection() {
+            if (!rtdb || !cloudConnected) {
+                throw new Error('offline');
+            }
+        }
+        try {
+            if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.database) {
+                throw new Error('لم تُحمّل مكتبات Firebase؛ تحقق من الإنترنت وإعدادات المتصفح.');
+            }
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            fsDb = firebase.firestore();
+            rtdb = firebase.database();
+            cloudMessage('جاري التحقق من اتصال Firebase...');
+            cloudStatusTimer = setTimeout(() => {
+                if (!cloudConnected) cloudMessage('لم يكتمل اتصال قاعدة البيانات. تحقق من عنوان Realtime Database والإنترنت.', true);
+            }, 15000);
+            rtdb.ref('.info/connected').on('value', snap => {
+                const wasConnected = cloudConnected;
+                cloudConnected = snap.val() === true;
+                if (cloudConnected) {
+                    clearTimeout(cloudStatusTimer);
+                    // الاتصال بالشبكة وحده لا يعني أن القراءة أو الكتابة مصرح بها.
+                    cloudMessage('اتصال Firebase اللحظي متاح؛ يتم التحقق من الصلاحيات عند الطلب.');
+                } else if (!navigator.onLine || wasConnected) {
+                    cloudMessage('انقطع اتصال السحابة. تحقق من الإنترنت؛ سيحاول Firebase إعادة الاتصال تلقائياً.', true);
+                }
+            }, e => cloudFailed(e, 'حالة الاتصال'));
+        } catch (e) {
+            cloudInitError = e;
+            cloudFailed(e, 'تهيئة Firebase');
+        }
         const db = fsDb;
 
         function updateTeacherUI() {
@@ -797,7 +860,7 @@
                     globalResultsSnapshotAna = [];
                     snapshot.forEach(doc => globalResultsSnapshotAna.push({ id: doc.id, ...doc.data() }));
                     renderTableFromSnapshotAna();
-                });
+                }).catch(e => cloudFailed(e, 'تحميل نتائج الطلاب'));
             });
         }
 
@@ -1038,7 +1101,7 @@
             try {
                 const snap = await fsDb.collection("all_global_students").get();
                 snap.forEach(doc => allGlobalStudentsCache.push(doc.data()));
-            } catch(e) {}
+            } catch(e) { cloudFailed(e, 'تحميل قائمة الطلاب العامة'); }
         }
 
         function openStudentsManagementModal() {
@@ -1322,8 +1385,11 @@
             currentExamStartTime = document.getElementById('examStartTime').value;
             currentExamEndTime = document.getElementById('examEndTime').value;
             if (currentOpenModelName) {
-                try { await rtdb.ref(getTeacherCloudPath() + '/models/' + currentOpenModelName).update({ startTime: currentExamStartTime, endTime: currentExamEndTime }); } catch(e) {}
-                alert("تم حفظ توقيت الاختبار! ⏰");
+                try {
+                    requireCloudConnection();
+                    await rtdb.ref(getTeacherCloudPath() + '/models/' + currentOpenModelName).update({ startTime: currentExamStartTime, endTime: currentExamEndTime });
+                    alert("تم حفظ توقيت الاختبار! ⏰");
+                } catch(e) { cloudFailed(e, 'حفظ التوقيت'); alert(cloudErrorText(e)); return; }
             }
             closeModals();
         }
@@ -1670,6 +1736,7 @@
         async function verifyStudentEmail() {
             const emailInput = document.getElementById('studentEmailInput').value.trim().toLowerCase();
             const msgEl = document.getElementById('auth-status-msg');
+            if (!examLoaded) { msgEl.style.color = 'var(--q-red)'; msgEl.innerText = 'لم يتم تحميل الاختبار من السحابة بعد.'; return; }
             if (!emailInput || !emailInput.includes('@')) { msgEl.style.color = "var(--q-red)"; msgEl.innerText = "أدخل إيميل صحيح."; return; }
 
             const now = new Date();
@@ -1709,7 +1776,7 @@
                 document.getElementById('examTimerBanner').style.display = 'flex';
                 startStudentCountdownTimer();
                 alert(`أهلاً بك يا ${authenticatedStudentName} 🌟. بالتوفيق!`);
-            } catch (err) { msgEl.style.color = "var(--q-red)"; msgEl.innerText = "خطأ في الاتصال بقاعدة البيانات."; }
+            } catch (err) { msgEl.style.color = "var(--q-red)"; msgEl.innerText = cloudErrorText(err); cloudFailed(err, 'التحقق من الطالب'); }
         }
 
         async function openStudentHistory() {
@@ -1828,11 +1895,11 @@
                 
                 showStudentReport(details, totalScore, totalPossibleScore);
 
-            } catch (err) { alert("حدث خطأ أثناء الإرسال."); }
+            } catch (err) { cloudFailed(err, 'إرسال النتيجة'); alert(cloudErrorText(err)); }
         }
 
         function loadFromCloud() {
-            rtdb.ref(getTeacherCloudPath() + '/models').once('value', snapshot => {
+            timedCloudRead(rtdb.ref(getTeacherCloudPath() + '/models')).then(snapshot => {
                 const cloudMs = snapshot.val() || {};
                 const listContainer = document.getElementById('cloud-models-list');
                 listContainer.innerHTML = "";
@@ -1845,11 +1912,11 @@
                 }
                 document.getElementById('cloud-modal').style.display = 'block';
                 document.getElementById('modal-overlay').style.display = 'block';
-            });
+            }).catch(e => { cloudFailed(e, 'فتح قائمة النماذج'); alert(cloudErrorText(e)); });
         }
 
         async function openModel(name) {
-            rtdb.ref(getTeacherCloudPath() + '/models/' + name).once('value', snap => {
+            timedCloudRead(rtdb.ref(getTeacherCloudPath() + '/models/' + name)).then(snap => {
                 if (snap.val()) {
                     let mData = snap.val();
                     currentOpenModelName = name;
@@ -1859,8 +1926,8 @@
                     document.getElementById('quiz-content').innerHTML = "";
                     if (mData.data) mData.data.forEach(q => addQuestion(q));
                     closeModals();
-                }
-            });
+                } else { alert('النموذج غير موجود في هذا المسار.'); }
+            }).catch(e => { cloudFailed(e, 'فتح النموذج'); alert(cloudErrorText(e)); });
         }
 
         function copyCurrentModelLink() {
@@ -1873,8 +1940,8 @@
             if (isViewOnly) return;
             let modelNameToSave = currentOpenModelName || prompt("أدخل اسم النموذج لحفظه:");
             if (!modelNameToSave) return;
-            currentOpenModelName = modelNameToSave.trim();
-            document.getElementById('current-model-label').innerText = `📁 ${currentOpenModelName}`;
+            const nameToSave = modelNameToSave.trim();
+            if (!nameToSave || /[.#$\[\]\/]/.test(nameToSave)) { alert('اسم النموذج غير صالح للسحابة.'); return; }
             
             const dataToSave = [];
             document.querySelectorAll('.question-card').forEach(c => {
@@ -1900,8 +1967,13 @@
             });
 
             let modelPackage = { teacher: currentTeacherName, email: currentTeacherEmail, data: dataToSave, startTime: currentExamStartTime, endTime: currentExamEndTime };
-            await rtdb.ref(getTeacherCloudPath() + '/models/' + currentOpenModelName).set(modelPackage);
-            alert(`تم الحفظ بنجاح في السحابة aaaa-a2380! 💾`);
+            try {
+                requireCloudConnection();
+                await rtdb.ref(getTeacherCloudPath() + '/models/' + nameToSave).set(modelPackage);
+                currentOpenModelName = nameToSave;
+                document.getElementById('current-model-label').innerText = `📁 ${currentOpenModelName}`;
+                alert('تم الحفظ بنجاح في السحابة! 💾');
+            } catch(e) { cloudFailed(e, 'حفظ النموذج'); alert(cloudErrorText(e)); }
         }
 
         function closeModals() { 
@@ -1918,6 +1990,7 @@
             const subject = document.getElementById('newTeacherSubject').value.trim();
             if (!name || !email || !subject) { alert("الرجاء تعبئة جميع الحقول!"); return; }
             try {
+                requireCloudConnection();
                 await rtdb.ref('teachers_registry/' + email.replace(/\./g, '_')).set({ name, email, subject });
                 alert("تمت إضافة المعلم بنجاح! 🌟");
                 document.getElementById('newTeacherName').value = "";
@@ -1925,7 +1998,7 @@
                 document.getElementById('newTeacherSubject').value = "";
                 loadTeachersRegistry();
             } catch (e) {
-                alert("حدث خطأ أثناء حفظ المعلم.");
+                cloudFailed(e, 'حفظ المعلم'); alert(cloudErrorText(e));
             }
         }
 
@@ -1944,23 +2017,25 @@
             const subject = document.getElementById('editTeacherSubject').value.trim();
             if (!name || !subject) { alert("الرجاء تعبئة جميع الحقول المطلوبة."); return; }
             try {
+                requireCloudConnection();
                 await rtdb.ref('teachers_registry/' + key).update({ name, subject });
                 alert("تم تعديل بيانات المعلم بنجاح! 🌟");
                 closeModals();
                 loadTeachersRegistry();
             } catch (e) {
-                alert("حدث خطأ أثناء تعديل بيانات المعلم.");
+                cloudFailed(e, 'تعديل المعلم'); alert(cloudErrorText(e));
             }
         }
 
         async function deleteTeacher(key, teacherName) {
             if (confirm(`هل أنت متأكد من حذف المعلم (${teacherName}) من النظام؟`)) {
                 try {
-                    await rtdb.ref('teachers_registry/' + key).remove();
+                    requireCloudConnection();
+                await rtdb.ref('teachers_registry/' + key).remove();
                     alert("تم حذف المعلم بنجاح!");
                     loadTeachersRegistry();
                 } catch (e) {
-                    alert("حدث خطأ أثناء حذف المعلم.");
+                    cloudFailed(e, 'حذف المعلم'); alert(cloudErrorText(e));
                 }
             }
         }
@@ -1986,7 +2061,7 @@
             if (!tbody) return;
             tbody.innerHTML = `<tr><td colspan="5">جاري التحميل...</td></tr>`;
             
-            rtdb.ref('teachers_registry').once('value', snapshot => {
+            timedCloudRead(rtdb.ref('teachers_registry')).then(snapshot => {
                 tbody.innerHTML = "";
                 const data = snapshot.val();
                 if (!data) { tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">لا يوجد معلمون مسجلون حالياً.</td></tr>`; return; }
@@ -2011,10 +2086,14 @@
                         </tr>
                     `;
                 });
+            }).catch(e => {
+                tbody.innerHTML = '<tr><td colspan="5" style="color:#b91c1c;">تعذر تحميل المعلمين من السحابة.</td></tr>';
+                cloudFailed(e, 'تحميل المعلمين');
             });
         }
 
         function loadQuestions() {
+            if (cloudInitError) return;
             const teacherEmailParam = urlParams.get('teacher');
             const examId = urlParams.get('exam');
 
@@ -2025,7 +2104,7 @@
             if (teacherEmailParam) {
                 document.getElementById('admin-management-card').style.display = 'none';
                 const safeKey = teacherEmailParam.trim().toLowerCase().replace(/\./g, '_');
-                rtdb.ref('teachers_registry/' + safeKey).once('value', snap => {
+                timedCloudRead(rtdb.ref('teachers_registry/' + safeKey)).then(snap => {
                     if (snap.exists()) {
                         let tData = snap.val();
                         currentTeacherEmail = tData.email;
@@ -2034,6 +2113,9 @@
                         updateTeacherUI();
                         const managerTag = document.getElementById('manager-title-tag');
                         if (managerTag) managerTag.innerHTML = `د / عبدالله بن ظافر الشهري`;
+                    } else {
+                        cloudMessage('المعلم المطلوب غير موجود في سجل المعلمين.', true);
+                        return;
                     }
                     if (!isViewOnly) {
                         document.querySelectorAll('.teacher-only').forEach(el => el.style.display = 'flex');
@@ -2045,7 +2127,7 @@
                     } else {
                         proceedInit(examId);
                     }
-                });
+                }).catch(e => cloudFailed(e, 'تحميل بيانات المعلم'));
             } else if (!examId) {
                 document.querySelectorAll('.teacher-only').forEach(el => el.style.display = 'none');
                 document.getElementById('admin-management-card').style.display = 'block';
@@ -2065,15 +2147,18 @@
                 document.getElementById('student-exam-title-badge').innerText = `📄 اختبار: ${examId}`;
                 document.getElementById('student-exam-title-badge').style.display = 'block';
                 
-                rtdb.ref(getTeacherCloudPath() + '/models/' + examId).once('value', s => {
+                timedCloudRead(rtdb.ref(getTeacherCloudPath() + '/models/' + examId)).then(s => {
                     if (s.val()) {
                         let mData = s.val();
                         currentOpenModelName = examId;
                         currentExamStartTime = mData.startTime || "";
                         currentExamEndTime = mData.endTime || "";
                         if (mData.data) mData.data.forEach(q => addQuestion(q));
+                        examLoaded = true;
+                    } else {
+                        cloudMessage('لم يتم العثور على الاختبار في السحابة.', true);
                     }
-                });
+                }).catch(e => cloudFailed(e, 'تحميل الاختبار'));
             } else {
                 if (currentTeacherEmail) {
                     document.querySelector('.container').style.display = 'block';
