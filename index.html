@@ -12,7 +12,7 @@
 #registry button.light{background:#e3efea;color:#19574c}#registry button.danger{background:#b94c43;color:white}
 #registry button.active{background:#0a7865;color:#fff;box-shadow:0 0 0 2px #b0dfd3}
 #registryCounts{display:flex;justify-content:space-between;gap:10px;margin:18px 0 10px;padding:13px;background:#e6f3ed;color:#19574c;border-radius:10px}
-#registrySearch{direction:rtl;margin:0}#registryStatus{min-height:20px;margin:8px 0;font-size:14px;color:#19574c}#registryStatus.bad{color:#a33d34}
+#registrySearch{direction:rtl;margin:0}#registryStatus{white-space:pre-wrap;max-height:220px;overflow:auto;min-height:20px;margin:8px 0;font-size:14px;color:#19574c}#registryStatus.bad{color:#a33d34}
 .registryTable{overflow:auto;max-height:54vh;border:1px solid #dbe9e4;border-radius:12px}.registryTable table{border-collapse:collapse;width:100%;min-width:500px;font-size:14px}
 .registryTable th{position:sticky;top:0;padding:14px 10px;background:#16483f;color:#fff;text-align:right}.registryTable td{padding:12px 10px;border-bottom:1px solid #e8efec;vertical-align:middle}.registryTable tr:nth-child(even){background:#f7fbf9}.registryTable td[dir=ltr]{text-align:right;overflow-wrap:anywhere}
 #registry select{font:inherit;padding:10px;border:1px solid #c3d8d0;background:white;color:#123d3a;border-radius:9px;max-width:100%}#registry input[type=checkbox]{accent-color:#0a7865;width:20px;height:20px;margin:0}
@@ -124,9 +124,11 @@ async function start(){
 const studentDirectory=()=>fsDb.collection('all_global_students');
 const ownRoster=()=>fsDb.collection('teacher_workspaces').doc(window.__PORTAL_CONTEXT.uid).collection('attendance_students');
 const ownGroups=()=>fsDb.collection('teacher_workspaces').doc(window.__PORTAL_CONTEXT.uid).collection('attendance_groups').doc('list');
-const normalizeEmail=s=>String(s||'').trim().toLowerCase();
+const stripClipboardControls=s=>String(s??'').replace(/[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g,'');
+const normalizeEmail=s=>stripClipboardControls(s).normalize('NFKC').trim().replace(/^"([^"]+)"$/,'$1').toLowerCase();
+const normalizeStudentName=s=>stripClipboardControls(s).normalize('NFC').trim().replace(/^"([^"]+)"$/,'$1').replace(/\s+/gu,' ').replace(/['\u02bc]/g,'’');
 const validEmail=s=>/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(s)&&s.length<=180;
-const validName=s=>typeof s==='string'&&s.length>0&&s.length<=180&&/^[\p{L}\p{M}\p{N} .،()\/-]+$/u.test(s);
+const validName=s=>typeof s==='string'&&s.length>0&&s.length<=180&&/^[\p{L}\p{M}\p{N} .،؛()\/·’\u2010-\u2015-]+$/u.test(s);
 let directoryRows=[],ownRows=[],groupRows=[],selectedIds=new Set(),registryUnsubs=[],registryGeneration=0,registryBusy=false,registryView='directory';
 function registryRole(){const c=window.__PORTAL_CONTEXT;return c&&auth.currentUser?.uid===c.uid?c.role:null;}
 function registryStatus(s,bad=false){el('registryStatus').textContent=s;el('registryStatus').classList.toggle('bad',bad);}
@@ -142,7 +144,7 @@ function registryOpen(view='directory'){
  registryUnsubs.push(studentDirectory().onSnapshot(snap=>{
   if(generation!==registryGeneration)return;
   directoryRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
-  registryRender();registryStatus(snap.metadata.fromCache?'بيانات مؤقتة؛ جارٍ التحقق من السحابة.':'تم تحميل سجل الطلاب.');
+  registryRender();if(!registryBusy&&/^(جاري تحميل السجل|بيانات مؤقتة)/.test(el('registryStatus').textContent))registryStatus(snap.metadata.fromCache?'بيانات مؤقتة؛ جارٍ التحقق من السحابة.':'تم تحميل سجل الطلاب.');
  },fail));
  if(role==='teacher'){
   registryUnsubs.push(ownRoster().onSnapshot(snap=>{if(generation!==registryGeneration)return;ownRows=snap.docs.map(d=>({id:d.id,...d.data()}));registryRender();},fail));
@@ -197,18 +199,45 @@ function registryRender(){
 function setRegistryBusy(value){registryBusy=value;el('registry').setAttribute('aria-busy',String(value));for(const id of ['saveDirectory','deleteDirectory','chooseVisible','clearSelection'])el(id).disabled=value;registryRender();}
 async function copyRegistry(text){try{await navigator.clipboard.writeText(text);registryStatus('تم النسخ.');}catch(e){const t=document.createElement('textarea');t.value=text;el('registryDialog').append(t);t.select();try{if(!document.execCommand('copy'))throw Error();registryStatus('تم النسخ.');}catch(_){registryStatus('تعذر النسخ؛ جرّب متصفحًا يسمح بالحافظة.',true);}finally{t.remove();}}}
 function parseRegistry(text){
- const lines=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);let map=new Map();
- if(lines.length%2)throw Error('كل طالب يحتاج سطرًا للاسم ثم سطرًا للإيميل.');
- for(let i=0;i<lines.length;i+=2){const name=lines[i],email=normalizeEmail(lines[i+1]);if(!validName(name)||!validEmail(email))throw Error('راجع بيانات الطالب عند السطر '+(i+1)+' (اسم ثم إيميل صحيح).');map.set(email,{name,email});}
- return [...map.values()];
+ const lines=String(text||'').split(/\r\n|\n|\r|\u2028|\u2029/).map((raw,i)=>({text:stripClipboardControls(raw).trim(),line:i+1})).filter(r=>r.text);
+ const map=new Map(),issues=[];let duplicates=0;
+ const looksEmail=value=>normalizeEmail(value).includes('@')||/^[^\s]+\.[a-z]{2,}$/i.test(normalizeEmail(value));
+ for(let i=0;i<lines.length;){
+  const first=lines[i],next=lines[i+1],name=normalizeStudentName(first.text);
+  if(looksEmail(first.text)){
+   issues.push({lines:[first.line],reason:'بريد دون اسم قبله'});i++;continue;
+  }
+  if(!next||!looksEmail(next.text)){
+   issues.push({lines:[first.line],reason:'اسم دون بريد في السطر التالي'});i++;continue;
+  }
+  const email=normalizeEmail(next.text);
+  if(!validName(name)||!/\p{L}/u.test(name)||!validEmail(email)){
+   issues.push({lines:[first.line,next.line],reason:(!validName(name)||!/\p{L}/u.test(name))?'اسم يحتاج مراجعة':'بريد غير صالح'});i+=2;continue;
+  }
+  if(map.has(email))duplicates++;
+  map.set(email,{name,email});i+=2;
+ }
+ return {rows:[...map.values()],issues,duplicates};
+}
+function describeRegistryIssues(issues){
+ return issues.map(issue=>'السطر '+issue.lines.join(' / ')+': '+issue.reason).join('\n');
 }
 async function batchDirectory(rows,remove=false){
  for(let i=0;i<rows.length;i+=350){const batch=fsDb.batch();for(const r of rows.slice(i,i+350)){const ref=studentDirectory().doc(r.id||r.email);if(remove)batch.delete(ref);else batch.set(ref,{name:r.name,email:r.email},{merge:true});}await batch.commit();}
 }
 async function saveDirectory(){
  if(registryRole()!=='admin'||registryBusy)return;
- let rows;try{rows=parseRegistry(el('registryPaste').value);if(!rows.length)throw Error('ألصق قائمة الطلاب أولًا.');}catch(e){registryStatus(e.message,true);return;}
- setRegistryBusy(true);try{await batchDirectory(rows);el('registryPaste').value='';registryStatus('تم حفظ '+rows.length+' طالبًا؛ الإيميل المكرر يُحدّث بياناته.');}catch(e){registryStatus('تعذر إكمال الحفظ، قد يكون جزء من القائمة حُفظ: '+(e.code||e.message),true);}finally{setRegistryBusy(false);}
+ const raw=el('registryPaste').value;
+ const {rows,issues,duplicates}=parseRegistry(raw);
+ const notes=issues.length?'\n\nسجلات تحتاج مراجعة: '+issues.length+'\n'+describeRegistryIssues(issues):'';
+ if(!rows.length){registryStatus((raw.trim()?'لم يُعثر على أسماء وإيميلات صالحة.':'ألصق قائمة الطلاب أولًا.')+notes,true);return;}
+ setRegistryBusy(true);
+ registryStatus('جاري حفظ '+rows.length+' طالبًا صالحًا...');
+ try{
+  await batchDirectory(rows);
+  if(!issues.length)el('registryPaste').value='';
+  registryStatus('تم حفظ '+rows.length+' طالبًا بنجاح.'+(duplicates?' تم دمج '+duplicates+' بريد مكرر داخل القائمة.':'')+(issues.length?' تم تجاوز السجلات غير الصالحة، وأُبقي النص لتصحيحها وإعادة الحفظ.':'')+notes,issues.length>0);
+ }catch(e){registryStatus('تعذر إكمال الحفظ، قد يكون جزء من القائمة حُفظ: '+(e.code||e.message)+'\nيمكن إعادة المحاولة دون تكرار البريد.'+notes,true);}finally{setRegistryBusy(false);}
 }
 async function registryAction(action,r){
  if(registryRole()!=='admin'||registryBusy)return;
