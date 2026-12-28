@@ -345,6 +345,14 @@
             <input type="email" id="newTeacherEmail" class="auth-input" placeholder="إيميل المعلم" style="max-width:100%;">
             <input type="text" id="newTeacherSubject" class="auth-input" placeholder="المادة الدراسية" style="max-width:100%;">
             <button class="btn" style="background: var(--success-green); width: 100%; justify-content: center;" onclick="addNewTeacher()"><i class="fas fa-save"></i> حفظ وإضافة المعلم</button>
+            <div id="generated-teacher-link" hidden style="margin-top:14px;border:1px solid #bae6fd;border-radius:12px;padding:12px;background:#eff6ff;">
+                <label for="generated-teacher-url" id="generated-teacher-label" style="display:block;font-weight:700;color:#1e3a8a;margin-bottom:7px;">رابط المعلم</label>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <input id="generated-teacher-url" type="url" readonly dir="ltr" aria-label="رابط المعلم" style="flex:1;min-width:0;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#1e3a8a;font-size:.9rem;"/>
+                    <button type="button" class="btn" style="background:#0284c7" onclick="copyGeneratedTeacherLink()"><i class="fas fa-copy"></i> نسخ الرابط</button>
+                    <a id="generated-teacher-open" class="btn" style="background:#64748b;text-decoration:none;" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> فتح</a>
+                </div>
+            </div>
         </div>
         <h3 style="color: var(--royal-blue); font-size: 1.05rem;"><i class="fas fa-list"></i> قائمة المعلمين المعتمدين:</h3>
         <div style="overflow-x: auto;"><table class="teachers-table"><thead><tr><th>#</th><th>اسم المعلم</th><th>الإيميل</th><th>المادة</th><th>الإجراءات</th></tr></thead><tbody id="teachers-table-body"><tr><td colspan="5">جاري التحميل...</td></tr></tbody></table></div>
@@ -2017,6 +2025,32 @@
         function updateNumbers() { document.querySelectorAll('.q-number-badge').forEach((b, i) => b.innerText = `السؤال ${i+1}`); }
         function clearAll() { document.getElementById('quiz-content').innerHTML = ''; currentOpenModelName = null; document.getElementById('current-model-label').innerText = "📁 نموذج جديد"; addQuestion(); }
 
+        const TEACHER_PORTAL_BASE = 'https://school1school2-stack.github.io/Abdul-Majeed/';
+        function generateTeacherLink(email, manager = false) {
+            const url = new URL(TEACHER_PORTAL_BASE);
+            url.searchParams.set('teacher', String(email || '').trim().toLowerCase());
+            if (manager) url.searchParams.set('view', 'true');
+            return url.toString();
+        }
+        function displayTeacherLink(name, email, manager = false) {
+            const link = generateTeacherLink(email, manager);
+            document.getElementById('generated-teacher-label').textContent = (manager ? 'رابط اطلاع المدير على ' : 'رابط المعلم: ') + name;
+            document.getElementById('generated-teacher-url').value = link;
+            document.getElementById('generated-teacher-open').href = link;
+            document.getElementById('generated-teacher-link').hidden = false;
+            return link;
+        }
+        async function copyGeneratedTeacherLink() {
+            const field = document.getElementById('generated-teacher-url');
+            if (!field.value) return;
+            try {
+                await navigator.clipboard.writeText(field.value);
+                alert('تم نسخ الرابط بنجاح.');
+            } catch(e) {
+                field.focus(); field.select();
+                prompt('انسخ رابط المعلم:', field.value);
+            }
+        }
         async function addNewTeacher() {
             const name = document.getElementById('newTeacherName').value.trim();
             const email = document.getElementById('newTeacherEmail').value.trim().toLowerCase();
@@ -2025,7 +2059,8 @@
             try {
                 requireCloudConnection();
                 await rtdb.ref('teachers_registry/' + email.replace(/\./g, '_')).set({ name, email, subject });
-                alert("تمت إضافة المعلم بنجاح! 🌟");
+                displayTeacherLink(name, email);
+                alert("تمت إضافة المعلم بنجاح! رابط المعلم جاهز للنسخ.");
                 document.getElementById('newTeacherName').value = "";
                 document.getElementById('newTeacherEmail').value = "";
                 document.getElementById('newTeacherSubject').value = "";
@@ -2077,11 +2112,11 @@
             const action = selectEl.value;
             selectEl.value = "";
             if (action === "copy_link") {
-                navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?teacher=' + email)
-                    .then(() => alert(`تم نسخ رابط المعلم (${name}) بنجاح! 🔗`));
+                displayTeacherLink(name, email);
+                copyGeneratedTeacherLink();
             } else if (action === "copy_manager_link") {
-                navigator.clipboard.writeText(window.location.origin + window.location.pathname + '?teacher=' + email + '&view=true')
-                    .then(() => alert(`تم نسخ رابط المدير المعلم (${name}) بنجاح! 🔗`));
+                displayTeacherLink(name, email, true);
+                copyGeneratedTeacherLink();
             } else if (action === "edit") {
                 openEditTeacherModal(key, name, email, subject);
             } else if (action === "delete") {
@@ -2101,23 +2136,30 @@
                 let i = 1;
                 Object.keys(data).forEach(k => {
                     let t = data[k];
-                    tbody.innerHTML += `
-                        <tr>
-                            <td>${i++}</td>
-                            <td><b>${t.name}</b></td>
-                            <td>${t.email}</td>
-                            <td>${t.subject}</td>
-                            <td>
-                                <select class="table-action-select" onchange="handleTeacherAction(this, '${k}', '${t.name}', '${t.email}', '${t.subject}')">
-                                    <option value="">⚙️ اختر الإجراء...</option>
-                                    <option value="copy_link">🔗 نسخ رابط المعلم</option>
-                                    <option value="copy_manager_link">🔗 نسخ رابط المدير</option>
-                                    <option value="edit">✏️ تعديل البيانات</option>
-                                    <option value="delete">🗑️ حذف المعلم</option>
-                                </select>
-                            </td>
-                        </tr>
-                    `;
+                    if (!t || typeof t !== 'object') return;
+                    const row = document.createElement('tr');
+                    [i++, t.name, t.email, t.subject].forEach(value => {
+                        const td = row.insertCell();
+                        td.textContent = value ?? '';
+                    });
+                    const actionCell = row.insertCell();
+                    const select = document.createElement('select');
+                    select.className = 'table-action-select';
+                    [
+                        ['', '⚙️ اختر الإجراء...'],
+                        ['copy_link', '🔗 نسخ رابط المعلم'],
+                        ['copy_manager_link', '🔗 نسخ رابط المدير'],
+                        ['edit', '✏️ تعديل البيانات'],
+                        ['delete', '🗑️ حذف المعلم']
+                    ].forEach(([value, label]) => {
+                        const option = document.createElement('option');
+                        option.value = value;
+                        option.textContent = label;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', () => handleTeacherAction(select, k, t.name, t.email, t.subject));
+                    actionCell.appendChild(select);
+                    tbody.appendChild(row);
                 });
             }).catch(e => {
                 tbody.innerHTML = '<tr><td colspan="5" style="color:#b91c1c;">تعذر تحميل المعلمين من السحابة.</td></tr>';
