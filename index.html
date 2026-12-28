@@ -78,7 +78,7 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
 <section id="schoolAdminPanel" hidden role="dialog" aria-modal="true" aria-labelledby="schoolAdminTitle"><div class="school-modal">
  <div class="registryHeader"><h2 id="schoolAdminTitle">إدارة المراحل والفصول وتسجيل الطلاب</h2><button id="schoolClose" type="button" class="school-light">إغلاق ✕</button></div>
  <section class="school-section"><h3>رابط تسجيل الطلاب</h3><div class="school-link"><input id="schoolRegLink" readonly dir="ltr" aria-label="رابط التسجيل"><button id="schoolCopyLink" type="button">نسخ الرابط</button></div><p class="school-note">يسجل الطالب اسمه وبريده وفصله ويختار كلمة مروره بنفسه؛ يظهر الطلب هنا للاعتماد بعد توثيق البريد.</p></section>
- <div class="school-head" style="margin:12px 0"><label style="margin:0;font-weight:normal"><input type="checkbox" id="schoolShowArchived" style="width:auto;margin:0 0 0 6px"> عرض المحذوفات واستعادتها</label></div><div class="school-grid"><section class="school-section"><h3>المراحل</h3><form id="schoolStageForm"><label for="schoolStageName">اسم المرحلة / الصف</label><input id="schoolStageName" placeholder="مثال: أول ثانوي" maxlength="80" required><button type="submit">إضافة المرحلة</button></form><div id="schoolStageList" class="school-list"></div></section>
+ <div class="school-head" style="margin:12px 0"><label style="margin:0;font-weight:normal"><input type="checkbox" id="schoolShowArchived" style="width:auto;margin:0 0 0 6px"> عرض المحذوفات (استعادة أو حذف الفصل نهائيًا)</label></div><div class="school-grid"><section class="school-section"><h3>المراحل</h3><form id="schoolStageForm"><label for="schoolStageName">اسم المرحلة / الصف</label><input id="schoolStageName" placeholder="مثال: أول ثانوي" maxlength="80" required><button type="submit">إضافة المرحلة</button></form><div id="schoolStageList" class="school-list"></div></section>
  <section class="school-section"><h3>الفصول</h3><form id="schoolClassForm"><label for="schoolClassStage">المرحلة</label><select id="schoolClassStage" required></select><label for="schoolClassName">اسم الفصل</label><input id="schoolClassName" placeholder="مثال: رابع أو 4" maxlength="80" required><button type="submit">إضافة الفصل</button></form><div id="schoolClassList" class="school-list"></div></section></div>
  <section class="school-section"><div class="school-head"><h3>طلبات تسجيل الطلاب</h3><strong id="schoolPending" class="school-pill">0 معلقة</strong></div><div class="school-filters"><input type="search" id="schoolSearch" placeholder="ابحث بالاسم أو البريد أو الفصل"><select id="schoolRequestFilter"><option value="pending">الطلبات المعلقة</option><option value="all">جميع الطلبات</option><option value="approved">المعتمدة</option><option value="rejected">المرفوضة</option></select></div><div class="school-table"><table><thead><tr><th>الطالب</th><th>البريد</th><th>المرحلة والفصل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="schoolRequests"></tbody></table></div></section>
  <p id="schoolAdminStatus" class="school-note" role="status"></p></div></section>
@@ -90,7 +90,7 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
  <div id="enrollPasswordFields"><label for="enrollPassword">كلمة المرور الخاصة بك</label><input id="enrollPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="8 أحرف على الأقل"><label for="enrollConfirm">تأكيد كلمة المرور (للحساب الجديد)</label><input id="enrollConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password"></div>
  <button type="submit" id="enrollSubmit">تسجيل وإرسال الطلب</button><button type="button" id="enrollExisting" class="school-light">دخول / استكمال تسجيل سابق</button><button type="button" id="enrollResetPassword" class="school-light">نسيت كلمة المرور</button>
  </form><div id="enrollSessionActions" hidden><button id="enrollVerify" type="button" class="school-light">تحققت من بريدي — تحديث الحالة</button><button id="enrollResend" type="button" class="school-light">إرسال رابط التحقق مجددًا</button><button id="enrollLogout" type="button" class="school-light">تسجيل الخروج</button></div>
- <p id="enrollStatus" role="status" class="school-note"></p><a href="?portal=student">الانتقال إلى بوابة الطالب الموحدة</a>
+ <p id="enrollClassNotice" role="status" style="color:#a33d34;font-size:14px" hidden>الفصل السابق غير متاح الآن؛ اختر مرحلة وفصلًا متاحين ثم أعد إرسال طلبك.</p><p id="enrollStatus" role="status" class="school-note"></p><a href="?portal=student">الانتقال إلى بوابة الطالب الموحدة</a>
 </div></section>
 
 <section id="studentArea" hidden><div id="studentLoginCard" class="studentPrivateCard" style="max-width:600px;margin:25px auto"><h2 id="studentLoginTitle">دخول الطالب</h2><form id="studentLoginForm"><label for="studentEmail">البريد الإلكتروني للطالب</label><input id="studentEmail" type="email" autocomplete="email" required><div id="studentPasswordFields"><label for="studentPassword">كلمة مرور الطالب</label><input id="studentPassword" type="password" autocomplete="current-password" minlength="8" placeholder="كلمة المرور التي أنشأتها مع معلمك"></div><label><input type="checkbox" id="studentRemember"> تذكر دخولي على جهازي الخاص</label><button id="studentPasswordLogin" type="submit">دخول</button><details id="studentPasswordOptions"><summary>خيارات الدخول الأخرى</summary><button id="studentReset" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">نسيت كلمة المرور</button><button id="studentCreate" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">إنشاء حساب بالبريد الموثق (اختياري)</button><button id="studentSend" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">الدخول برابط تحقق البريد</button></details></form><p id="studentStatus" role="status">أدخل بريدك المدرسي وكلمة مرور حساب الطالب لعرض جميع المواد.</p><button id="studentSignOut" hidden>تسجيل الخروج</button></div><div id="studentCards"></div></section>
@@ -233,7 +233,7 @@ function makeCell(tr,value){const td=tr.insertCell();td.textContent=value||'';re
 function registryRender(){
  const role=registryRole();if(!role)return;
  const mine=role==='teacher'&&registryView==='mine';
- const filter=el('registryCentralClass'),chosen=filter.value,classes=new Map(directoryRows.filter(r=>r.classId&&r.group).map(r=>[r.classId,r.group]));filter.hidden=mine;filter.replaceChildren(new Option('جميع الفصول',''));for(const [id,label] of [...classes].sort((a,b)=>a[1].localeCompare(b[1],'ar')))filter.add(new Option(label,id));if(directoryRows.some(r=>!r.classId))filter.add(new Option('طلاب دون فصل مركزي','__legacy__'));if([...filter.options].some(o=>o.value===chosen))filter.value=chosen;
+ const filter=el('registryCentralClass'),chosen=filter.value,classes=new Map(directoryRows.filter(r=>r.classId&&r.group).map(r=>[r.classId,r.group]));filter.hidden=mine;filter.replaceChildren(new Option('جميع الفصول',''));for(const [id,label] of [...classes].sort((a,b)=>schoolCompare(a[1],b[1])))filter.add(new Option(label,id));if(directoryRows.some(r=>!r.classId))filter.add(new Option('طلاب دون فصل مركزي','__legacy__'));if([...filter.options].some(o=>o.value===chosen))filter.value=chosen;
  el('directoryTab').classList.toggle('active',!mine);el('mineTab').classList.toggle('active',mine);
  el('selectControls').hidden=role!=='teacher'||mine;
  el('registryCount').textContent=(mine?'طلابي: ':'الطلاب المسجلون: ')+(mine?ownRows.length:directoryRows.length);
@@ -893,7 +893,10 @@ const schoolStudentEmail=email=>/^s[0-9]+@rb\.moe\.gov\.sa$/.test(email);
 const stagesRef=db=>db.collection('school_stages'),classesRef=db=>db.collection('school_classes'),requestsRef=db=>db.collection('student_enrollments');
 let schoolStops=[],schoolStages=[],schoolClasses=[],schoolRequests=[],schoolEpoch=0,schoolBusy=false;
 const schoolNode=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
-function fillSchoolSelect(select,placeholder,rows,label=x=>x.name,preferred=select.value){select.replaceChildren(new Option(placeholder,''));for(const r of rows)select.add(new Option(label(r),r.id));if(rows.some(r=>r.id===preferred))select.value=preferred;}
+const schoolCollator=new Intl.Collator('ar',{numeric:true,sensitivity:'base'});
+function schoolCompare(a,b){return schoolCollator.compare(String(a??''),String(b??''));}
+function sortedSchoolRows(rows,isClass=false){return [...rows].sort((a,b)=>(isClass?schoolCompare(stageName(a.stageId),stageName(b.stageId)):0)||schoolCompare(a.name,b.name)||schoolCompare(a.id,b.id));}
+function fillSchoolSelect(select,placeholder,rows,label=x=>x.name,preferred=select.value){select.replaceChildren(new Option(placeholder,''));for(const r of [...rows].sort((a,b)=>schoolCompare(label(a),label(b))||schoolCompare(a.id,b.id)))select.add(new Option(label(r),r.id));if(rows.some(r=>r.id===preferred))select.value=preferred;}
 function schoolAdminMessage(msg,bad=false){const n=el('schoolAdminStatus');n.textContent=msg;n.style.color=bad?'#b91c1c':'#126451';}
 function closeSchoolAdmin(){schoolEpoch++;schoolStops.forEach(f=>f());schoolStops=[];schoolStages=[];schoolClasses=[];schoolRequests=[];schoolBusy=false;el('schoolShowArchived').checked=false;el('schoolAdminPanel').hidden=true;el('schoolRequests').replaceChildren();el('schoolStageList').replaceChildren();el('schoolClassList').replaceChildren();}
 function schoolAdminAllowed(){return registryRole()==='admin';}
@@ -905,13 +908,14 @@ function renderSchoolAdmin(){
  const stages=el('schoolStageList'),classes=el('schoolClassList');stages.replaceChildren();classes.replaceChildren();
  const showArchived=el('schoolShowArchived').checked;
  for(const [rows,host,isClass] of [[schoolStages,stages,false],[schoolClasses,classes,true]]){
-  const visible=rows.filter(r=>showArchived||(!r.deleted&&(!isClass||!schoolStages.some(s=>s.id===r.stageId&&s.deleted))));
+  const visible=sortedSchoolRows(rows.filter(r=>showArchived||(!r.deleted&&(!isClass||!schoolStages.some(s=>s.id===r.stageId&&s.deleted)))),isClass);
   for(const r of visible){const parentDeleted=isClass&&schoolStages.some(s=>s.id===r.stageId&&s.deleted);
    const line=schoolNode('div',undefined,'school-item'),label=schoolNode('span',(isClass?stageName(r.stageId)+' / ':'')+r.name+(r.deleted?' (محذوف)':parentDeleted?' (المرحلة محذوفة)':r.active?'':' (متوقف)'));
    const actions=schoolNode('div',undefined,'school-item-actions');
    const addAction=(title,cls,fn)=>{const button=schoolNode('button',title,cls);button.type='button';button.disabled=schoolBusy;button.onclick=fn;actions.append(button);};
    if(r.deleted){addAction('استعادة','school-light',()=>restoreSchoolItem(isClass,r));}
-   else if(!parentDeleted){addAction('تعديل المسمى','school-light',()=>renameSchoolItem(isClass,r));addAction(r.active?'إيقاف':'تفعيل','school-light',()=>changeSchoolActive(isClass,r));addAction('حذف','school-danger',()=>archiveSchoolItem(isClass,r));}
+   else if(!parentDeleted){addAction('تعديل المسمى','school-light',()=>renameSchoolItem(isClass,r));addAction(r.active?'إيقاف':'تفعيل','school-light',()=>changeSchoolActive(isClass,r));if(!isClass)addAction('حذف','school-danger',()=>archiveSchoolItem(false,r));}
+   if(isClass)addAction('حذف نهائي','school-danger',()=>deleteSchoolClass(r));
    line.append(label,actions);host.append(line);}
   if(!visible.length)host.append(schoolNode('p','لا توجد بيانات في هذه القائمة.','school-note'));
  }
@@ -919,10 +923,11 @@ function renderSchoolAdmin(){
  const q=el('schoolSearch').value.trim().toLowerCase(),filter=el('schoolRequestFilter').value,body=el('schoolRequests');body.replaceChildren();
  const rows=schoolRequests.filter(r=>(filter==='all'||r.status===filter)&&[r.name,r.email,stageName(r.stageId),className(r.classId)].join(' ').toLowerCase().includes(q));
  for(const r of rows){
-  const tr=body.insertRow();for(const value of [r.name,r.email,stageName(r.stageId)+' / '+className(r.classId),r.status==='approved'?'معتمد':r.status==='rejected'?'مرفوض':r.emailVerified?'جاهز للاعتماد':'بانتظار توثيق البريد'])makeCell(tr,value);
+  const available=schoolStages.some(s=>s.id===r.stageId&&s.active&&!s.deleted)&&schoolClasses.some(c=>c.id===r.classId&&c.stageId===r.stageId&&c.active&&!c.deleted);
+  const tr=body.insertRow();for(const value of [r.name,r.email,stageName(r.stageId)+' / '+className(r.classId),r.status==='approved'?'معتمد':r.status==='rejected'?'مرفوض':!available?'الفصل غير متاح — يختار الطالب فصلًا آخر':r.emailVerified?'جاهز للاعتماد':'بانتظار توثيق البريد'])makeCell(tr,value);
   const cell=tr.insertCell();
   const requestAction=(title,cls,fn,disabled=false)=>{const b=schoolNode('button',title,cls);b.type='button';b.disabled=schoolBusy||disabled;b.onclick=fn;cell.append(b);};
-  if(r.status==='pending'){requestAction('اعتماد','',()=>reviewSchoolRequest(r.id,true),!r.emailVerified);requestAction('رفض','reject',()=>reviewSchoolRequest(r.id,false));}
+  if(r.status==='pending'){requestAction('اعتماد','',()=>reviewSchoolRequest(r.id,true),!r.emailVerified||!available);requestAction('رفض','reject',()=>reviewSchoolRequest(r.id,false));}
   else if(r.status==='rejected'){requestAction('التراجع عن الرفض','school-light',()=>manageSchoolRequest(r.id,'reopen'));}
   if(r.status==='pending'||r.status==='rejected')requestAction('حذف الطلب نهائيًا','reject',()=>manageSchoolRequest(r.id,'delete'));
   else cell.textContent='—';
@@ -948,6 +953,17 @@ async function renameSchoolItem(isClass,row){
  const rows=isClass?schoolClasses:schoolStages;
  if(rows.some(r=>r.id!==row.id&&r.name===name&&(!isClass||r.stageId===row.stageId))){schoolAdminMessage('المسمى موجود بالفعل، تحقق أيضًا من المحذوفات.',true);return;}
  await schoolAdminAction(async()=>{await schoolItemRef(isClass,row.id).update({name});},'تم تعديل المسمى. يظهر الاسم الجديد في التسجيل والسجل المركزي.');
+}
+async function deleteSchoolClass(row){
+ if(!schoolAdminAllowed()||schoolBusy)return;
+ if(!confirm('حذف الفصل «'+stageName(row.stageId)+' / '+row.name+'» نهائيًا من السحابة؟ لا يمكن استعادته. تبقى حسابات الطلاب ودرجاتهم والسجلات السابقة، وعلى أصحاب الطلبات المعلقة اختيار فصل آخر.'))return;
+ await schoolAdminAction(async()=>{
+  await fsDb.runTransaction(async tx=>{
+   const ref=classesRef(fsDb).doc(row.id),snap=await tx.get(ref);
+   if(!snap.exists)throw Error('الفصل محذوف بالفعل.');
+   tx.delete(ref);
+  });
+ },'تم حذف الفصل نهائيًا من السحابة وقوائم التسجيل؛ يمكنك إضافة فصل بالمسمى نفسه من جديد.');
 }
 async function archiveSchoolItem(isClass,row){
  if(!schoolAdminAllowed()||schoolBusy||row.deleted)return;
@@ -1006,20 +1022,22 @@ el('schoolShowArchived').onchange=renderSchoolAdmin;el('schoolAdminButton').oncl
 async function startRegistration(){
  el('main').hidden=true;el('studentArea').hidden=true;el('registrationArea').hidden=false;el('heading').textContent='تسجيل الطلاب';el('identity').textContent='السجل المدرسي المركزي';revealRoute();
  const message=(text,bad=false)=>{el('enrollStatus').textContent=text;el('enrollStatus').style.color=bad?'#b91c1c':'#126451';};
- let ra,rd,busy=false,stages=[],classes=[],currentRequest=null,requestOff=null;
+ let ra,rd,busy=false,stages=[],classes=[],currentRequest=null,requestOff=null,stagesLoaded=false,classesLoaded=false;
  const controls=['enrollSubmit','enrollExisting','enrollResetPassword','enrollVerify','enrollResend','enrollLogout'];
  const setBusy=v=>{busy=v;controls.forEach(id=>el(id).disabled=v);};
- function refreshClasses(preferred=el('enrollClass').value){fillSchoolSelect(el('enrollClass'),'اختر الفصل',classes.filter(c=>c.active&&!c.deleted&&c.stageId===el('enrollStage').value),x=>x.name,preferred);}
+ function refreshClasses(preferred=el('enrollClass').value){fillSchoolSelect(el('enrollClass'),'اختر الفصل',classes.filter(c=>c.active&&!c.deleted&&c.stageId===el('enrollStage').value),x=>x.name,preferred);
+  const r=currentRequest;el('enrollClassNotice').hidden=!(stagesLoaded&&classesLoaded&&r&&r.status!=='approved'&&(!stages.some(s=>s.id===r.stageId&&s.active&&!s.deleted)||!classes.some(c=>c.id===r.classId&&c.stageId===r.stageId&&c.active&&!c.deleted)));
+ }
  function refreshStages(preferred=el('enrollStage').value){fillSchoolSelect(el('enrollStage'),'اختر المرحلة',stages.filter(s=>s.active&&!s.deleted),x=>x.name,preferred);refreshClasses();}
  function displayRequest(r){
   const previous=currentRequest;currentRequest=r;const locked=r?.status==='approved';el('enrollSubmit').hidden=locked;
   el('enrollSubmit').textContent=r?.status==='rejected'?'إعادة إرسال الطلب':ra?.currentUser?'إرسال طلب التسجيل':'تسجيل وإرسال الطلب';
-  if(!r&&previous){el('enrollName').value='';refreshStages('');refreshClasses('');message('حُذف طلبك السابق. املأ بياناتك وأرسل طلبًا جديدًا بحسابك الحالي.');}
+  if(!r&&previous){el('enrollClassNotice').hidden=true;el('enrollName').value='';refreshStages('');refreshClasses('');message('حُذف طلبك السابق. املأ بياناتك وأرسل طلبًا جديدًا بحسابك الحالي.');}
   if(r&&previous&&r.status===previous.status&&r.name===previous.name&&r.stageId===previous.stageId&&r.classId===previous.classId&&r.emailVerified===previous.emailVerified)return;
   if(r){el('enrollName').value=r.name||'';refreshStages(r.stageId);refreshClasses(r.classId);message(r.status==='approved'?'تم اعتماد تسجيلك. يمكنك الدخول إلى بوابة الطالب بالبريد وكلمة المرور نفسها.':r.status==='rejected'?'رُفض الطلب السابق. يمكنك تصحيح بياناتك والضغط على إعادة إرسال الطلب دون إنشاء حساب جديد.':r.emailVerified?'تم توثيق البريد. طلبك بانتظار اعتماد المسؤول.':'تم استلام طلبك. وثّق بريدك المدرسي ثم اضغط «تحققت من بريدي».');}
  }
  async function syncUser(user){
-  if(requestOff){requestOff();requestOff=null;}currentRequest=null;el('enrollSessionActions').hidden=!user;el('enrollPasswordFields').hidden=!!user;el('enrollExisting').hidden=!!user;el('enrollResetPassword').hidden=!!user;el('enrollEmail').readOnly=!!user;el('enrollSubmit').hidden=false;el('enrollSubmit').textContent=user?'إرسال طلب التسجيل':'تسجيل وإرسال الطلب';
+  if(requestOff){requestOff();requestOff=null;}currentRequest=null;el('enrollClassNotice').hidden=true;el('enrollSessionActions').hidden=!user;el('enrollPasswordFields').hidden=!!user;el('enrollExisting').hidden=!!user;el('enrollResetPassword').hidden=!!user;el('enrollEmail').readOnly=!!user;el('enrollSubmit').hidden=false;el('enrollSubmit').textContent=user?'إرسال طلب التسجيل':'تسجيل وإرسال الطلب';
   if(!user)return;
   const email=String(user.email||'').toLowerCase();el('enrollEmail').value=email;
   if(!schoolStudentEmail(email)){await ra.signOut();throw Error('التسجيل متاح بالبريد المدرسي للطلاب فقط.');}
@@ -1063,8 +1081,8 @@ async function startRegistration(){
  }
  try{
   const a=firebase.initializeApp(cfg,'student-registration');ra=a.auth();rd=a.firestore();await ra.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-  stagesRef(rd).onSnapshot(s=>{stages=s.docs.map(d=>({id:d.id,...d.data()}));refreshStages(currentRequest?.stageId||el('enrollStage').value);refreshClasses(currentRequest?.classId||el('enrollClass').value);},e=>message('تعذر تحميل المراحل: '+(e.code||e.message),true));
-  classesRef(rd).onSnapshot(s=>{classes=s.docs.map(d=>({id:d.id,...d.data()}));refreshClasses(currentRequest?.classId||el('enrollClass').value);},e=>message('تعذر تحميل الفصول: '+(e.code||e.message),true));
+  stagesRef(rd).onSnapshot(s=>{stages=s.docs.map(d=>({id:d.id,...d.data()}));stagesLoaded=true;refreshStages(currentRequest?.stageId||el('enrollStage').value);refreshClasses(currentRequest?.classId||el('enrollClass').value);},e=>message('تعذر تحميل المراحل: '+(e.code||e.message),true));
+  classesRef(rd).onSnapshot(s=>{classes=s.docs.map(d=>({id:d.id,...d.data()}));classesLoaded=true;refreshClasses(currentRequest?.classId||el('enrollClass').value);},e=>message('تعذر تحميل الفصول: '+(e.code||e.message),true));
   el('enrollStage').onchange=()=>refreshClasses('');el('schoolRegistrationForm').onsubmit=e=>{e.preventDefault();submit(false);};el('enrollExisting').onclick=()=>submit(true);
   el('enrollResetPassword').onclick=async()=>{if(busy)return;const email=normalizeEmail(el('enrollEmail').value);if(!schoolStudentEmail(email)){message('أدخل بريدك المدرسي أولًا.',true);return;}setBusy(true);try{await ra.sendPasswordResetEmail(email);message('إذا كان البريد مسجلًا فسيصلك رابط إعادة تعيين كلمة المرور.');}catch(e){if(e.code==='auth/user-not-found')message('إذا كان البريد مسجلًا فسيصلك رابط إعادة تعيين كلمة المرور.');else message('تعذر إرسال رابط الاستعادة. حاول لاحقًا.',true);}finally{setBusy(false);}};
   el('enrollVerify').onclick=async()=>{if(busy||!ra.currentUser)return;setBusy(true);try{await ra.currentUser.reload();await ra.currentUser.getIdToken(true);await syncUser(ra.currentUser);if(!ra.currentUser.emailVerified)message('لم يتم توثيق البريد بعد. افتح رابط التحقق المرسل إليك.',true);}catch(e){message('تعذر التحقق: '+(e.code||e.message),true);}finally{setBusy(false);}};
