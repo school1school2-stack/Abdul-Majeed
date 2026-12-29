@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><script>(function(){try{const k=localStorage.getItem('malmen_portal_theme');if(['blue','violet','burgundy','slate','mint'].includes(k))document.documentElement.dataset.portalTheme=k;}catch(e){}const p=new URLSearchParams(location.search);if(p.get('portal')==='register')document.documentElement.dataset.route='register';else if(p.get('portal')==='student'||(p.has('student')&&p.get('teacherEdit')!=='1'))document.documentElement.dataset.route='student';else if(p.has('student')&&p.get('teacherEdit')==='1')document.documentElement.dataset.route='teacher-card';})();</script>
+<html lang="ar" dir="rtl"><head><script>(function(){const p=new URLSearchParams(location.search);if(p.get('portal')==='register')document.documentElement.dataset.route='register';else if(p.get('portal')==='student'||(p.has('student')&&p.get('teacherEdit')!=='1'))document.documentElement.dataset.route='student';else if(p.has('student')&&p.get('teacherEdit')==='1')document.documentElement.dataset.route='teacher-card';})();</script>
 <style>
 #earlyRouteLoading{display:none}
 html[data-route]:not([data-route-ready]) body>header,html[data-route]:not([data-route-ready]) #main,html[data-route]:not([data-route-ready]) #workspaceArea,html[data-route]:not([data-route-ready]) #studentArea,html[data-route]:not([data-route-ready]) #registrationArea{display:none!important}
@@ -51,56 +51,8 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <style>#schoolAdminPanel{position:fixed;inset:0;z-index:6000;background:#0d302b9c;overflow:auto;padding:16px}.school-modal{background:white;border-top:6px solid #087862;border-radius:20px;max-width:1100px;margin:0 auto;padding:22px;box-shadow:0 20px 65px #0d302b55}.school-section{background:#f5faf7;border:1px solid #dbe8e2;border-radius:15px;padding:16px;margin-top:15px}.school-section h3{margin:0 0 12px;color:#123d3a;font-size:18px}.school-note{color:#526760;line-height:1.7;font-size:14px;white-space:pre-wrap}.school-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.school-list{display:grid;gap:8px;margin-top:12px}.school-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #dbe8e2;border-radius:10px;background:#fff;padding:9px}.school-item{flex-wrap:wrap}.school-item>span{flex:1;min-width:110px;overflow-wrap:anywhere}.school-item-actions{display:flex;flex-wrap:wrap;gap:5px}.school-danger{background:#fce8e7!important;color:#a33d34!important}.school-item button,.school-table button{width:auto;margin:0;padding:8px 11px;font-size:13px}.school-light{background:#e3f0eb!important;color:#19574c!important}.school-link,.school-filters,.school-head{display:flex;align-items:center;gap:12px;justify-content:space-between}.school-link input{flex:1;min-width:0;margin:0}.school-link button{width:auto;margin:0;white-space:nowrap}.school-filters input{flex:1;margin:0}.school-filters select,#schoolAdminPanel select,#registrationArea select{font:inherit;width:100%;border:1px solid #c3d8d0;border-radius:10px;padding:12px;color:#123d3a;background:white;margin:4px 0 12px}.school-filters select{width:auto;margin:0}.school-pill{background:#fff3db;color:#96640b;border-radius:99px;padding:8px 13px;font-size:13px}.school-table{margin-top:12px;overflow:auto;max-height:50vh;border:1px solid #dbe8e2;border-radius:10px}.school-table table{width:100%;min-width:660px;border-collapse:collapse}.school-table th{background:#16483f;color:white;padding:12px;text-align:right;position:sticky;top:0}.school-table td{padding:10px;border-bottom:1px solid #e1e9e5;font-size:13px;vertical-align:middle}.school-table tr:nth-child(even){background:white}.school-table button{margin:3px}.school-table .reject{background:#ad4c47}.school-register{max-width:620px;margin:22px auto}.school-register button{width:100%;margin:6px 0}.school-register a{color:#087862;font-weight:bold}#registrationArea{padding:10px}#schoolAdminPanel[hidden],#registrationArea[hidden]{display:none!important}
 @media(max-width:620px){.school-grid{grid-template-columns:1fr}.school-modal{padding:12px}.school-filters,.school-link{flex-wrap:wrap}.school-link input{flex-basis:100%}.school-head{flex-wrap:wrap}}
-</style><style id="portalThemeStyles">:root{--pt-bg:#f1f6fc;--pt-soft:#e9f2fc;--pt-tint:#dceafa;--pt-border:#cbdcf0;--pt-ink:#234868;--pt-accent:#315f8c;--pt-muted:#526c83;--pt-gold:#9a6b20;--pt-header2:#fff7e7;}
-html[data-portal-theme="blue"]{--pt-bg:#f1f6fc;--pt-soft:#e9f2fc;--pt-tint:#dceafa;--pt-border:#cbdcf0;--pt-ink:#234868;--pt-accent:#315f8c;--pt-muted:#526c83;--pt-gold:#9a6b20;--pt-header2:#fff7e7;}
-html[data-portal-theme="violet"]{--pt-bg:#f7f4fd;--pt-soft:#f0eafd;--pt-tint:#e6dcf8;--pt-border:#d9ccec;--pt-ink:#49386f;--pt-accent:#654e9b;--pt-muted:#6c6087;--pt-gold:#987128;--pt-header2:#eae8fb;}
-html[data-portal-theme="burgundy"]{--pt-bg:#fcf5f6;--pt-soft:#f9e9ee;--pt-tint:#f2dce3;--pt-border:#eacbd5;--pt-ink:#73354e;--pt-accent:#98506a;--pt-muted:#80616e;--pt-gold:#996c22;--pt-header2:#fff6e4;}
-html[data-portal-theme="slate"]{--pt-bg:#f4f6f8;--pt-soft:#e9eef4;--pt-tint:#dce6f2;--pt-border:#cdd8e4;--pt-ink:#344b63;--pt-accent:#486782;--pt-muted:#596e82;--pt-gold:#98712a;--pt-header2:#e4edf8;}
-html[data-portal-theme="mint"]{--pt-bg:#f1f8f4;--pt-soft:#e8f4ee;--pt-tint:#d8eee3;--pt-border:#c9e0d4;--pt-ink:#285448;--pt-accent:#347463;--pt-muted:#56766b;--pt-gold:#9a7025;--pt-header2:#e9f9f3;}
-
-@media screen {
-body,#earlyRouteLoading{background:var(--pt-bg)!important;color:var(--pt-ink)!important}
-body>header{background:linear-gradient(118deg,var(--pt-tint),var(--pt-header2))!important;color:var(--pt-ink)!important;border-bottom:1px solid var(--pt-border);box-shadow:0 2px 12px #25364a0b;padding:16px 4%}
-body>header p{color:var(--pt-muted)!important}
-#portalThemeControl{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--pt-border);background:#ffffffd9;padding:7px 10px;border-radius:12px;max-width:100%;flex-shrink:0}
-#portalThemeControl label{margin:0;font-size:13px;color:var(--pt-ink);white-space:nowrap}
-#portalThemeSelect{font:inherit;font-size:14px;font-weight:700;color:var(--pt-ink);border:0;background:transparent;cursor:pointer;min-width:130px;max-width:100%;padding:5px 3px;outline-offset:3px}
-#portalThemeSwatch{height:21px;width:21px;flex-shrink:0;display:inline-block;border-radius:50%;border:1px solid var(--pt-border);background:linear-gradient(135deg,var(--pt-tint) 55%,var(--pt-header2) 55%);box-shadow:inset 0 0 0 2px #fff}
-#nav button, #loginForm button, #studentLoginForm button, #studentSignOut, #studentAccountSave, #schoolRegistrationForm button, #enrollSessionActions button, #registry button:not(.danger), #schoolAdminPanel button:not(.school-danger):not(.reject), .su-back{
- background:var(--pt-tint)!important;color:var(--pt-ink)!important;border:1px solid var(--pt-border)!important;box-shadow:none!important
-}
-#nav button:hover,#loginForm button:hover,#studentLoginForm button:hover,#schoolRegistrationForm button:hover,#enrollSessionActions button:hover,#registry button:not(.danger):hover,#schoolAdminPanel button:not(.school-danger):not(.reject):hover{background:var(--pt-soft)!important;border-color:var(--pt-accent)!important}
-#registry button.active{background:var(--pt-tint)!important;box-shadow:0 0 0 2px var(--pt-border)!important}
-#registry,#schoolAdminPanel,#studentAccountDialog{background:#24334870!important}
-#registryDialog,.school-modal{border-top-color:var(--pt-accent)!important}
-#registryAdmin,#registryTeacher,.school-section,#registryCounts,.studentPrivateCard details,.su-empty,.su-detail-bar{background:var(--pt-soft)!important;border-color:var(--pt-border)!important;color:var(--pt-ink)!important}
-.school-table,.registryTable,.school-item,.studentPrivateCard,.card,.su-overview,.fc-panel,.panel{border-color:var(--pt-border)!important}
-.card,.su-tile,.school-section h3,.registryHeader h2,.studentPrivateCard h2,.su-head h2,.su-detail-bar h3{color:var(--pt-ink)!important}
-.card{background:linear-gradient(145deg,#fff,var(--pt-soft))!important}
-.card:hover{border-color:var(--pt-accent)!important}
-.card small,.school-note,.su-sub{color:var(--pt-muted)!important}
-.card span{width:58px;height:58px;display:grid;place-items:center;background:var(--pt-tint);border:1px solid var(--pt-border);border-radius:16px}
-#registry textarea,#registry select,#schoolAdminPanel select,#registrationArea select,input{border-color:var(--pt-border)!important}
-#registry select,#schoolAdminPanel select,#registrationArea select{color:var(--pt-ink)!important}
-#registry input[type=checkbox],#studentRemember,#schoolShowArchived{accent-color:var(--pt-accent)}
-:where(button,input,select,a):focus-visible{outline:2px solid var(--pt-accent);outline-offset:2px}
-.registryTable th,.school-table th,.studentGradeTable th{background:var(--pt-tint)!important;color:var(--pt-ink)!important}
-.registryTable td,.school-table td{border-color:var(--pt-border)!important}
-.registryTable tr:nth-child(even){background:var(--pt-soft)!important}
-.school-register a,#dashboard a,#studentPasswordOptions summary{color:var(--pt-accent)!important}
-.su-tile{background:linear-gradient(140deg,#fff,var(--pt-soft))!important;border-color:var(--pt-border)!important}
-.su-tile:hover,.su-tile.active{background:var(--pt-tint)!important;border-color:var(--pt-accent)!important}
-.su-icon,.su-count{background:var(--pt-tint)!important;color:var(--pt-ink)!important}
-.su-arrow{color:var(--pt-accent)!important}.su-tile-foot{border-color:var(--pt-border)!important}
-.fc-rate{background:var(--pt-tint)!important;color:var(--pt-ink)!important}.fc-rate span{color:var(--pt-muted)!important}
-.fc-kicker,.fc-close{background:var(--pt-soft)!important;color:var(--pt-ink)!important}
-.fc-grade{background:linear-gradient(270deg,var(--pt-soft),#fff)!important;border-color:var(--pt-border)!important}
-.fc-grade-head h3{color:var(--pt-ink)!important}
-.reportBar{background:var(--pt-tint)!important}.reportBar button{background:#fff!important;color:var(--pt-ink)!important;border:1px solid var(--pt-border)}
-@media(max-width:650px){body>header{gap:10px;padding:13px 14px}#portalThemeControl{justify-content:center;padding:5px 8px}#portalThemeSelect{font-size:13px;min-width:100px}#nav{width:100%}.card span{width:48px;height:48px}}
-}
 </style></head><body><div id="earlyRouteLoading" role="status">جاري فتح البوابة...</div>
-<header><div><h1 id="heading">بوابة المعلمين الموحدة</h1><p id="identity">منصة تعليمية موحدة للمعلمين</p></div><div id="portalThemeControl"><span id="portalThemeSwatch" aria-hidden="true"></span><label for="portalThemeSelect">لون البوابة</label><select id="portalThemeSelect" aria-label="اختيار اللون الفاتح"><option value="blue">أزرق سماوي وذهبي</option><option value="violet">بنفسجي ونيلي</option><option value="burgundy">عنابي وردي وذهبي</option><option value="slate">رمادي فاتح وأزرق</option><option value="mint">أخضر نعناعي</option></select></div><div id="nav" hidden><button id="home">الرئيسية</button><button id="registryButton">سجل الطلاب</button><button id="schoolAdminButton" hidden>المراحل والفصول والتسجيل</button><button id="logout">تسجيل الخروج</button></div></header>
+<header><div><h1 id="heading">بوابة المعلمين الموحدة</h1><p id="identity">منصة تعليمية موحدة للمعلمين</p></div><div id="nav" hidden><button id="home">الرئيسية</button><button id="registryButton">سجل الطلاب</button><button id="schoolAdminButton" hidden>المراحل والفصول والتسجيل</button><button id="logout">تسجيل الخروج</button></div></header>
 <main id="main"><section id="login" class="panel"><h2>تسجيل الدخول</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" type="submit" disabled>دخول</button></form><p id="status" role="status">جاري تهيئة الاتصال...</p></section>
 <section id="dashboard" hidden><h2 id="welcome"></h2><p><a href="?portal=student" target="_blank" rel="noopener" style="color:#087862;font-weight:700">🎓 رابط بوابة الطلاب الموحدة</a></p><div class="cards"><button class="card" data-module="tracking"><span>📋</span><b>منصة المتابعة</b><small>الحضور والغياب والسلوك والدرجات والتقارير</small></button><button class="card" data-module="analysis"><span>📊</span><b>منصة التحليلات</b><small>تحليل النتائج والإحصاءات والتقارير</small></button><button class="card" data-module="questions"><span>📝</span><b>منصة مصفوفة الأسئلة</b><small>إنشاء النماذج وإدارة الاختبارات</small></button></div></section></main>
 <section id="workspaceArea" hidden><iframe id="frame" title="مساحة العمل"></iframe></section>
@@ -173,29 +125,6 @@ const directTeacherCard=params.has('student')&&params.get('teacherEdit')==='1'&&
 function revealRoute(){document.documentElement.dataset.routeReady='1';}
 function showDirectCardLogin(){if(directTeacherCard){el('heading').textContent='بطاقة الطالب';el('identity').textContent='الدخول بحساب المعلم المخوّل فقط';el('main').hidden=false;el('login').hidden=false;revealRoute();}}
 function showHome(){clearFrame();el('main').hidden=false;el('dashboard').hidden=false;}
-
-const portalThemeKeys=new Set(['blue','violet','burgundy','slate','mint']);
-let portalTheme=portalThemeKeys.has(document.documentElement.dataset.portalTheme)?document.documentElement.dataset.portalTheme:'blue';
-const portalFrameThemeCSS=":root{--pt-bg:#f1f6fc;--pt-soft:#e9f2fc;--pt-tint:#dceafa;--pt-border:#cbdcf0;--pt-ink:#234868;--pt-accent:#315f8c;--pt-muted:#526c83;--pt-gold:#9a6b20;--pt-header2:#fff7e7;}\nhtml[data-portal-theme=\"blue\"]{--pt-bg:#f1f6fc;--pt-soft:#e9f2fc;--pt-tint:#dceafa;--pt-border:#cbdcf0;--pt-ink:#234868;--pt-accent:#315f8c;--pt-muted:#526c83;--pt-gold:#9a6b20;--pt-header2:#fff7e7;}\nhtml[data-portal-theme=\"violet\"]{--pt-bg:#f7f4fd;--pt-soft:#f0eafd;--pt-tint:#e6dcf8;--pt-border:#d9ccec;--pt-ink:#49386f;--pt-accent:#654e9b;--pt-muted:#6c6087;--pt-gold:#987128;--pt-header2:#eae8fb;}\nhtml[data-portal-theme=\"burgundy\"]{--pt-bg:#fcf5f6;--pt-soft:#f9e9ee;--pt-tint:#f2dce3;--pt-border:#eacbd5;--pt-ink:#73354e;--pt-accent:#98506a;--pt-muted:#80616e;--pt-gold:#996c22;--pt-header2:#fff6e4;}\nhtml[data-portal-theme=\"slate\"]{--pt-bg:#f4f6f8;--pt-soft:#e9eef4;--pt-tint:#dce6f2;--pt-border:#cdd8e4;--pt-ink:#344b63;--pt-accent:#486782;--pt-muted:#596e82;--pt-gold:#98712a;--pt-header2:#e4edf8;}\nhtml[data-portal-theme=\"mint\"]{--pt-bg:#f1f8f4;--pt-soft:#e8f4ee;--pt-tint:#d8eee3;--pt-border:#c9e0d4;--pt-ink:#285448;--pt-accent:#347463;--pt-muted:#56766b;--pt-gold:#9a7025;--pt-header2:#e9f9f3;}\n\n@media screen {\n:root{\n --bg:var(--pt-bg)!important;--bg-page:var(--pt-bg)!important;--royal-blue:var(--pt-ink)!important;--k-purple:var(--pt-accent)!important;--accent:var(--pt-accent)!important;--card-border:var(--pt-border)!important;--border:var(--pt-border)!important;--row-alt:var(--pt-soft)!important;--text-main:#273648!important;--text-color:#273648!important;--card-bg:#fff!important;\n}\nbody{background:var(--pt-bg)!important}\n.user-header,.header{background:linear-gradient(135deg,#fff,var(--pt-soft))!important;border-bottom-color:var(--pt-accent)!important}\n.logo-box{background:var(--pt-tint)!important;color:var(--pt-ink)!important;border:1px solid var(--pt-border)}\n.user-name,.header h1,.header-sub-title{color:var(--pt-ink)!important}\n.top-action-bar,.teacher-icon-bar{background:var(--pt-soft)!important;border:1px solid var(--pt-border)!important;box-shadow:0 3px 12px #25364a12!important}\n.dropdown-toggle-btn,.icon-action-btn,.model-btn.active,.btn-share{background:var(--pt-tint)!important;color:var(--pt-ink)!important;border:1px solid var(--pt-border)!important}\n.dropdown-menu-content{background:#fff!important;border-color:var(--pt-border)!important}.dropdown-menu-content button{color:var(--pt-ink)!important}.dropdown-menu-content button:hover{background:var(--pt-soft)!important}.dropdown-menu-content button.menu-item-del{color:#a33d34!important}\n#admin-management-card>div[style*=\"background:#edf7f3\"]{background:var(--pt-soft)!important;border-color:var(--pt-border)!important}\n#admin-management-card button[onclick*=\"openStudentDirectory\"],#newTeacherSaveBtn{background:var(--pt-tint)!important;color:var(--pt-ink)!important;border:1px solid var(--pt-border)!important}\n#admin-management-card h3{color:var(--pt-ink)!important}\n.teachers-table th{background:var(--pt-tint)!important;color:var(--pt-ink)!important}\nbody>header.bg-gradient-to-l{background:linear-gradient(120deg,var(--pt-tint),var(--pt-header2))!important;color:var(--pt-ink)!important;border-color:var(--pt-border)!important;box-shadow:0 2px 12px #25364a12!important}\nbody>header.bg-gradient-to-l h1,body>header.bg-gradient-to-l p,body>header.bg-gradient-to-l .text-indigo-100,body>header.bg-gradient-to-l .text-indigo-200,body>header.bg-gradient-to-l .text-amber-300{color:var(--pt-ink)!important}\nbody>header.bg-gradient-to-l .bg-indigo-800\\/90,body>header.bg-gradient-to-l .bg-indigo-800\\/80,body>header.bg-gradient-to-l .bg-white\\/10{background:#ffffffa8!important;border-color:var(--pt-border)!important;color:var(--pt-ink)!important}\nbody>header.bg-gradient-to-l button,body>header.bg-gradient-to-l select,body>header.bg-gradient-to-l input,#timetableNowBadge{background:var(--pt-soft)!important;border-color:var(--pt-border)!important;color:var(--pt-ink)!important}\nbody>header.bg-gradient-to-l #selectedDayLabel{background:var(--pt-header2)!important;color:var(--pt-ink)!important}\nbody>header.bg-gradient-to-l input[type=date]::-webkit-calendar-picker-indicator{filter:none!important}\nbody>header.bg-gradient-to-l #liveDigitalClock{color:var(--pt-accent)!important}\n}\n";
-function updateFrameTheme(){
- try{const doc=el('frame').contentDocument;if(!doc||!doc.documentElement||!doc.getElementById('portalFrameThemeStyles'))return;doc.documentElement.dataset.portalTheme=portalTheme;}catch(e){}
-}
-function applyPortalTheme(key){
- if(!portalThemeKeys.has(key))return;
- portalTheme=key;document.documentElement.dataset.portalTheme=key;el('portalThemeSelect').value=key;
- try{localStorage.setItem('malmen_portal_theme',key);}catch(e){}
- updateFrameTheme();
-}
-function themeModuleSource(source){
- const style='<style id="portalFrameThemeStyles">'+portalFrameThemeCSS+'</style>';
- const themed=source.replace(/<html\b([^>]*)>/i,(_,attrs)=>'<html'+attrs+' data-portal-theme="'+portalTheme+'">');
- return themed.replace(/<\/head>/i,()=>style+'</head>');
-}
-el('portalThemeSelect').onchange=e=>applyPortalTheme(e.target.value);
-el('frame').addEventListener('load',updateFrameTheme);applyPortalTheme(portalTheme);
-if(typeof ResizeObserver==='function'){const portalHeader=document.querySelector('body>header');if(portalHeader)new ResizeObserver(()=>{if(portalHeader.offsetHeight>0)el('frame').style.height='calc(100dvh - '+portalHeader.offsetHeight+'px)';}).observe(portalHeader);}
-
-
 function openModule(id){
  const ctx=window.__PORTAL_CONTEXT;
  if(!ctx || !auth.currentUser || auth.currentUser.uid!==ctx.uid)return;
@@ -203,7 +132,7 @@ function openModule(id){
  let source=decode(payload[id]);
  if(directTeacherCard&&id==='tracking')source=source.replace(/<html\b([^>]*)>/i,'<html$1 class="direct-student-card">');
  if(ctx.role==='teacher')source=source.replaceAll('__PORTAL_CURRENT_NAME__',safeLabel(ctx.name)||'المعلم').replaceAll('__PORTAL_CURRENT_SUBJECT__',safeLabel(ctx.subject)||'المادة');
- el('main').hidden=true;el('workspaceArea').hidden=false;el('frame').srcdoc=themeModuleSource(source);revealRoute();
+ el('main').hidden=true;el('workspaceArea').hidden=false;el('frame').srcdoc=source;revealRoute();
 }
 function reset(){closeSchoolAdmin();el("schoolAdminButton").hidden=true;stopSubjectIndex();closeStudentAccount(true);registryClose();el('reportOverlay').hidden=true;el('reportFrame').removeAttribute('srcdoc');clearFrame();window.__PORTAL_CONTEXT=null;el('main').hidden=directTeacherCard;el('dashboard').hidden=true;el('nav').hidden=true;el('login').hidden=false;el('heading').textContent=directTeacherCard?'بطاقة الطالب':'بوابة المعلمين الموحدة';el('identity').textContent=directTeacherCard?'جاري التحقق من الجلسة...':'منصة تعليمية موحدة للمعلمين';}
 for(const button of document.querySelectorAll('[data-module]'))button.onclick=()=>openModule(button.dataset.module);
