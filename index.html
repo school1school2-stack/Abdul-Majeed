@@ -96,20 +96,75 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
 <section id="studentArea" hidden><div id="studentLoginCard" class="studentPrivateCard" style="max-width:600px;margin:25px auto"><h2 id="studentLoginTitle">دخول الطالب</h2><form id="studentLoginForm"><label for="studentEmail">البريد الإلكتروني للطالب</label><input id="studentEmail" type="email" autocomplete="email" required><div id="studentPasswordFields"><label for="studentPassword">كلمة مرور الطالب</label><input id="studentPassword" type="password" autocomplete="current-password" minlength="8" placeholder="كلمة المرور التي أنشأتها مع معلمك"></div><label><input type="checkbox" id="studentRemember"> تذكر دخولي على جهازي الخاص</label><button id="studentPasswordLogin" type="submit">دخول</button><details id="studentPasswordOptions"><summary>خيارات الدخول الأخرى</summary><button id="studentReset" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">نسيت كلمة المرور</button><button id="studentCreate" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">تسجيل طالب جديد / استكمال الطلب</button><button id="studentSend" type="button" hidden style="background:#e6f3ed;color:#10564b;margin-top:8px">إكمال رابط دخول سابق</button></details></form><p id="studentStatus" role="status">أدخل بريدك المدرسي وكلمة مرور حساب الطالب لعرض جميع المواد.</p><button id="studentSignOut" hidden>تسجيل الخروج</button></div><div id="studentCards"></div></section>
 <section id="studentAccountDialog" hidden role="dialog" aria-modal="true" aria-labelledby="studentAccountTitle"><div class="studentPrivateCard" style="max-width:490px;width:100%;margin:0"><div class="registryHeader"><h2 id="studentAccountTitle">تعديل بيانات دخول الطالب</h2><button type="button" id="studentAccountClose" class="light">إغلاق</button></div><form id="studentAccountForm"><label for="studentAccountName">اسم الطالب</label><input id="studentAccountName" required dir="rtl"><label for="studentAccountEmail">البريد المعتمد</label><input id="studentAccountEmail" readonly dir="ltr"><label for="studentAccountPassword">كلمة مرور الطالب الجديدة (اختياري)</label><input id="studentAccountPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="يختارها الطالب أو المعلم"><label for="studentAccountConfirm">تأكيد كلمة المرور</label><input id="studentAccountConfirm" type="password" autocomplete="new-password" maxlength="128"><button type="submit" id="studentAccountSave">حفظ</button></form><p id="studentAccountMessage" role="status"></p></div></section>
 <style>
-#examArea{width:min(900px,100%);margin:24px auto;padding:0 14px;color:#1e293b}#examArea .exam-panel{background:#fff;border:1px solid #d7e5e0;border-radius:18px;padding:clamp(16px,4vw,28px);box-shadow:0 8px 25px #123d3a12;margin-bottom:16px}#examArea h2,#examArea h3{margin:0 0 12px;color:#153e48}#examMessage{padding:12px 0;font-weight:700;line-height:1.7;white-space:pre-wrap}#examTeacher{color:#58716f;margin:8px 0}#examTimer{position:sticky;top:0;z-index:5;background:#edf6fe;border-radius:10px;text-align:center;font-weight:bold;padding:10px;color:#17548b;margin-bottom:14px}#examTimer:empty{display:none}#examArea .exam-q{background:white;border:1px solid #dce6e5;border-radius:14px;padding:18px;margin:0 0 16px}#examArea .exam-q-meta{font-size:13px;color:#166b62;font-weight:700;margin-bottom:12px}#examArea .exam-passage{background:#f4f7fa;white-space:pre-wrap;padding:14px;border-radius:10px;line-height:1.8}#examArea h3{white-space:pre-wrap;line-height:1.65;font-size:18px}#examArea .exam-option{display:flex;align-items:center;gap:10px;border:1px solid #dce3e9;border-radius:10px;padding:12px;cursor:pointer;margin:8px 0;background:#fafcfd}#examArea .exam-option:has(input:checked){border-color:#0a7865;background:#e5f5ee}#examArea input[type=radio]{width:19px;height:19px;margin:0;accent-color:#0a7865}#examArea textarea,#examArea select{width:100%;font:inherit;padding:12px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0;resize:vertical}#examArea .exam-match{display:block;margin:10px 0}#examArea #examSwitch{background:#e6efec;color:#20564c}#examArea #examSend{width:100%;padding:15px}
+html[data-route="exam"] body{background:#f1f5fb;color:#172033}
+html[data-route="exam"] body>header{background:linear-gradient(120deg,#1e3a8a,#293e9e);justify-content:center;text-align:center;padding:24px 12px}
+html[data-route="exam"] body>header p{color:#dbeafe}
+#examArea{width:min(850px,100%);margin:22px auto;padding:0 14px;color:#172033}
+#examArea .exam-panel,#examArea .exam-q{background:white;border:1px solid #dbe5f4;border-radius:20px;padding:clamp(17px,4vw,28px);box-shadow:0 8px 25px #1e3a8a12;margin-bottom:16px}
+#examArea .exam-panel{text-align:center;border-top:5px solid #2563eb}
+#examArea h2{margin:0 0 12px;color:#1e3a8a}
+#examArea label{display:block;text-align:right;color:#334155;font-weight:bold}
+#examArea input:not([type=radio]),#examArea select,#examArea textarea{width:100%;font:inherit;padding:13px;border:1.5px solid #cbd5e1;background:#fff;color:#172033;border-radius:12px;margin:8px 0 12px}
+#examArea button{font-weight:bold;background:#1e40af;color:white;width:auto;margin:0}
+#examLoginForm button,#examSend{background:#059669!important}
+#examArea button:disabled{opacity:.45;cursor:not-allowed}
+#examArea .exam-alert{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;color:#92400e;padding:14px;line-height:1.75;text-align:right;font-weight:bold;margin:18px 0}
+#examTeacher{color:#64748b;line-height:1.6;margin:8px 0}
+#examMessage{font-weight:bold;line-height:1.7;white-space:pre-wrap;margin:12px 0 0}
+#examHud{position:sticky;top:0;z-index:5;background:#fff;border:1px solid #dbeafe;border-radius:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px;margin-bottom:15px;box-shadow:0 7px 24px #1e3a8a15}
+#examHud .exam-stat{display:grid;gap:5px;text-align:center;background:#eff6ff;border-radius:11px;padding:10px 12px;color:#1e40af;min-width:68px}
+#examHud .exam-stat small{color:#64748b;font-size:12px}
+#examHud .exam-stat b{font-size:17px;overflow-wrap:anywhere}
+#examHud .exam-stat.name{text-align:right;flex:1;min-width:120px}
+#examHud .exam-stat.exits{color:#b91c1c;background:#fff1f2}
+#examTimer{display:grid;place-items:center;border-radius:50%;width:78px;height:78px;border:5px solid #60a5fa;color:#1e40af;background:#eff6ff;font-size:20px;font-weight:900;direction:ltr;font-variant-numeric:tabular-nums}
+#examTimer.warning{border-color:#f59e0b;color:#b45309;background:#fffbeb}#examTimer.danger{border-color:#ef4444;color:#b91c1c;background:#fef2f2}
+#examStop{background:#fee2e2!important;color:#991b1b!important}
+#examProgressBar{width:100%;height:7px;background:#e2e8f0;border-radius:10px;overflow:hidden}#examProgressFill{height:100%;background:#10b981;width:0;transition:width .2s}
+#examArea .exam-q{min-height:235px;border-top:5px solid #2563eb}
+#examArea .exam-q-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#1e40af;font-weight:bold;margin-bottom:18px}
+#examArea .exam-badge{background:#1e40af;color:white;padding:9px 13px;border-radius:10px}
+#examArea h3{color:#172033;font-size:clamp(19px,3vw,25px);line-height:1.85;white-space:pre-wrap;margin:10px 0 20px}
+#examArea .exam-passage{background:#fff9d7;border:1px solid #eac557;border-radius:12px;padding:16px;line-height:1.9;white-space:pre-wrap;color:#3f3a19}
+#examArea .exam-options{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+#examArea .exam-option{display:flex;align-items:center;gap:10px;border:2px solid #93c5fd;border-radius:16px;padding:15px;cursor:pointer;min-height:65px;line-height:1.7;overflow-wrap:anywhere;position:relative}
+#examArea .exam-option:nth-child(2){border-color:#c4b5fd}#examArea .exam-option:nth-child(3){border-color:#86efac}#examArea .exam-option:nth-child(4){border-color:#fbc98c}
+#examArea .exam-option input{width:18px;height:18px;flex-shrink:0;accent-color:#1e40af;margin:0}
+#examArea .exam-letter{display:inline-grid;place-items:center;background:#e0edff;color:#1e40af;border-radius:9px;min-width:30px;height:32px}
+#examArea .exam-option:has(input:checked){background:#e0edff;border-color:#1e40af;box-shadow:0 4px 14px #2563eb20}
+#examArea .exam-match{padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;margin:10px 0;border-radius:12px}
+#examNav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 35px}
+#examPrev{background:#e2e8f0!important;color:#334155!important}
+#examReview{background:#0284c7!important}
+#examResult{background:#ecfdf5;color:#166534;border:1px solid #86efac;border-radius:16px;text-align:center;padding:24px;font-size:19px;font-weight:bold;line-height:1.9}
+#examArea [hidden]{display:none!important}
+@media(max-width:590px){#examArea .exam-options{grid-template-columns:1fr}#examHud{gap:6px;padding:9px}#examHud .exam-stat{padding:7px;min-width:54px}#examHud .exam-stat b{font-size:14px}#examTimer{width:58px;height:58px;font-size:16px;border-width:4px}#examNav button{flex:1;padding:12px 8px;font-size:14px}#examHud .exam-stat.name{flex-basis:100%}}
 </style>
 <section id="examArea" hidden>
- <div class="exam-panel">
-  <h2 id="examTitle">الاختبار الإلكتروني</h2><p id="examTeacher"></p>
+ <div class="exam-panel" id="examPanel">
+  <h2 id="examTitle">🎓 تسجيل دخول الطالب</h2><p id="examTeacher"></p>
   <form id="examLoginForm">
-   <label for="examEmail">البريد الإلكتروني المعتمد للطالب</label><input id="examEmail" type="email" autocomplete="username" required placeholder="البريد المدرسي">
-   <div id="examPasswordWrap"><label for="examPassword">كلمة المرور المعتمدة في مركز تسجيل الطلاب</label><input id="examPassword" type="password" autocomplete="current-password" required></div>
-   <button id="examEnter" type="submit" disabled>دخول الاختبار</button>
-   <p style="color:#64748b;font-size:14px">استخدم حسابك المعتمد لدى المسؤول؛ لا تحتاج إلى إنشاء حساب جديد.</p>
+   <div class="exam-alert">⚠️ تنبيه هام: يتم رصد مغادرة شاشة الاختبار أو تحديث الصفحة أو إيقافه، ويُسجل الخروج لدى المعلم. يستمر وقت الاختبار عند الخروج، ولا يمكن تعديل الإجابات بعد الاعتماد.</div>
+   <label for="examEmail">البريد الإلكتروني المدرسي المعتمد</label><input id="examEmail" type="email" autocomplete="username" required placeholder="sxxxxxxx@rb.moe.gov.sa" dir="ltr">
+   <div id="examPasswordWrap"><label for="examPassword">كلمة مرور الطالب المعتمدة في مركز التسجيل</label><input id="examPassword" type="password" autocomplete="current-password" required></div>
+   <button id="examEnter" type="submit" disabled>🚀 دخول وبدء الاختبار</button>
   </form>
   <p id="examMessage" role="status" aria-live="polite"></p><button id="examSwitch" type="button" hidden>تبديل حساب الطالب</button>
  </div>
- <form id="examForm" hidden><div id="examTimer" aria-live="polite"></div><div id="examQuestions"></div><button type="submit" id="examSend">اعتماد وإرسال الإجابات</button></form>
+ <form id="examForm" hidden>
+  <div id="examHud">
+   <div class="exam-stat name"><small>المتحدي</small><b id="examStudentName">طالب</b></div>
+   <div class="exam-stat"><small>الأسئلة</small><b id="examPosition">1 / 1</b></div>
+   <div class="exam-stat"><small>المُجابة</small><b id="examAnswered">0</b></div>
+   <div class="exam-stat exits"><small>مرات الخروج</small><b id="examExits">0</b></div>
+   <div id="examTimer" aria-label="الوقت المتبقي">--:--</div>
+   <button type="button" id="examStop">إيقاف وخروج</button>
+   <div id="examProgressBar"><div id="examProgressFill"></div></div>
+  </div>
+  <div id="examQuestions"></div><p id="examNavMessage" role="status" style="color:#b91c1c;font-weight:bold"></p>
+  <div id="examNav"><button type="button" id="examPrev">السؤال السابق →</button><button type="button" id="examNext">السؤال التالي ←</button><button type="button" id="examReview" hidden>التالي غير المُجاب</button><button type="submit" id="examSend" hidden>🎓 انتهيت.. اعتماد النتيجة</button></div>
+ </form>
+ <div id="examResult" hidden></div>
 </section>
 <section id="reportOverlay" hidden><div class="reportBar"><button id="reportClose">إغلاق المعاينة</button><button id="reportPrint">طباعة التقرير</button></div><iframe id="reportFrame" title="معاينة تقرير الدرجات"></iframe></section>
 
@@ -1266,7 +1321,7 @@ window.publishTeacherExam=async function(serialized){
  }
  if(window.__PORTAL_CONTEXT!==ctx)throw Error('تغيرت جلسة المعلم.');
  const batch=fsDb.batch();batch.set(pub,document);batch.set(key,{name,className,questions});await batch.commit();
- const url=new URL(BASE);url.searchParams.set('portal','exam');url.searchParams.set('tid',ctx.uid);url.searchParams.set('exam',id);
+ const url=new URL(BASE);url.searchParams.set('exam',id);url.searchParams.set('tid',ctx.uid);
  return {url:url.href,count:members.size};
 };
 function examNormalize(s){return String(s??'').trim().replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/[۰-۹]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c))).replace(/\s+/g,' ').toLowerCase();}
@@ -1318,7 +1373,10 @@ window.startExamResultSync=function(onStatus){
    const member=await ws.collection('exam_publications').doc(pubId).collection('members').doc(email).get({source:'server'});
    if(!member.exists)throw Error('لا توجد عضوية للطالب في الاختبار.');
    const grading=examGrade(k.questions,data.answers);
-   const record={name:examDisplay(member.data().name||'طالب',180),email,model_id:examDisplay(k.name+' — '+(k.className||'جميع الفصول'),180),className:examDisplay(member.data().group,180),...grading,exitCount:0,exitSummary:'اختبار مشارك',time:data.submittedAt?.toDate?.().toISOString()||new Date().toISOString()};
+   const logs=await ws.collection('exam_publications').doc(pubId).collection('sessions').doc(email).collection('integrity_events').get({source:'server'});
+   const reasons={leave:'مغادرة شاشة الاختبار',reload:'تحديث الصفحة أو إغلاقها',stop:'إيقاف الاختبار والخروج'};
+   const exitLogs=logs.docs.map(d=>({reason:reasons[d.data().reason]||'خروج',time:d.data().at?.toDate?.().toISOString()||''})).sort((a,b)=>a.time.localeCompare(b.time));
+   const record={name:examDisplay(member.data().name||'طالب',180),email,model_id:examDisplay(k.name+' — '+(k.className||'جميع الفصول'),180),className:examDisplay(member.data().group,180),...grading,exitCount:exitLogs.length,exitLogs,exitSummary:'تم إيقاف الاختبار '+exitLogs.length+' مرة',time:data.submittedAt?.toDate?.().toISOString()||new Date().toISOString()};
    const rt=ctx.rtdb.ref('teachers_data/'+ctx.key+'/exam_results/'+id),fs=ws.collection('alkfaeat_results').doc(id);
    if(!alive())return;
    const written=await rt.transaction(old=>old===null?record:undefined);
@@ -1326,7 +1384,7 @@ window.startExamResultSync=function(onStatus){
    if(!alive())return;
    const existing=await fs.get({source:'server'});
    if(!existing.exists)await fs.set({...record,time:data.submittedAt||firebase.firestore.FieldValue.serverTimestamp()});
-   if(!alive())return;await doc.ref.update({processed:true});
+   if(!alive())return;await doc.ref.update({processed:true,result:{score:grading.score,total:grading.total,exitCount:exitLogs.length}});
    status('تمت مزامنة نتائج الاختبارات المشتركة.');
   }catch(e){console.warn('Exam result import',e.code||e.message);status('تعذر مزامنة بعض النتائج. أعد فتح التحليلات للمحاولة مرة أخرى.');}
   finally{running.delete(id);}
@@ -1347,81 +1405,116 @@ window.startExamResultSync=function(onStatus){
  return examSyncStop;
 };
 async function startSharedExam(){
- el('main').hidden=true;el('nav').hidden=true;el('examArea').hidden=false;el('heading').textContent='بوابة الاختبار';el('identity').textContent='دخول الطالب بحسابه المدرسي';revealRoute();
+ el('main').hidden=true;el('nav').hidden=true;el('examArea').hidden=false;el('heading').textContent='منصة الاختبارات الإلكترونية';el('identity').textContent='ثانوية الأمير عبدالمجيد';revealRoute();
  const tid=params.get('tid')||'',id=params.get('exam')||'';
  const msg=(s,bad=false)=>{el('examMessage').textContent=s;el('examMessage').style.color=bad?'#b91c1c':'#166534';};
- if(!/^[a-zA-Z0-9_-]{1,128}$/.test(tid)||!/^[a-f0-9]{64}$/.test(id)){el('examLoginForm').hidden=true;msg('هذا رابط قديم أو غير صالح. اطلب من المعلم رابط الاختبار الجديد.',true);return;}
- let ea,ed,active=null,busy=false,timer=null,deadline=0;
- const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
- const inputs=[];let questions=[];
- function reset(){clearInterval(timer);active=null;el('examForm').hidden=true;el('examQuestions').replaceChildren();el('examLoginForm').hidden=false;el('examTimer').textContent='';inputs.length=0;}
+ if(!/^[a-zA-Z0-9_-]{1,128}$/.test(tid)||!/^[a-f0-9]{64}$/.test(id)){el('examLoginForm').hidden=true;msg('هذا الرابط غير مكتمل. اطلب من المعلم رابط الاختبار الجديد.',true);return;}
+ let ea,ed,active=null,busy=false,timer=null,deadline=0,receiptOff=null,pos=0,review=false,exitCount=0;
+ let inputs=[],cards=[],order=[],questions=[];
+ const make=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=String(t);if(cls)n.className=cls;return n;};
+ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const ref=()=>ed.collection('teacher_workspaces').doc(tid).collection('exam_publications').doc(id);
+ const key=uid=>'sharedExam:'+tid+':'+id+':'+uid;
+ function getLocal(uid){try{return JSON.parse(sessionStorage.getItem(key(uid))||'{}')||{}}catch(e){return {}}}
+ function putLocal(uid,data){try{sessionStorage.setItem(key(uid),JSON.stringify(data));}catch(e){}}
+ function clearLocal(uid){try{sessionStorage.removeItem(key(uid))}catch(e){}}
+ const reasonText={leave:'مغادرة شاشة الاختبار',reload:'تحديث الصفحة أو إغلاقها',stop:'إيقاف الاختبار والخروج'};
+ function newEvent(reason){return {id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),reason};}
+ async function flushEvents(state){
+  const draft=getLocal(state.uid),pending=Array.isArray(draft.pending)?draft.pending:[];
+  for(const event of pending){
+   const doc=state.session.collection('integrity_events').doc(event.id);
+   try{await doc.set({reason:event.reason,at:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){try{if(!(await doc.get({source:'server'})).exists)continue;}catch(_){continue;}}
+   const next=getLocal(state.uid);next.pending=(next.pending||[]).filter(x=>x.id!==event.id);putLocal(state.uid,next);
+  }
+ }
+ function reset(){clearInterval(timer);active=null;el('examForm').hidden=true;el('examQuestions').replaceChildren();el('examLoginForm').hidden=false;el('examSwitch').hidden=!ea?.currentUser;inputs=[];cards=[];if(receiptOff){receiptOff();receiptOff=null;}el('examResult').hidden=true;}
  function syncSession(user){
   if(active&&active.uid!==user?.uid)reset();
   const email=user?.email?.trim().toLowerCase()||'';
-  el('examEnter').disabled=false;el('examEmail').readOnly=!!email;
-  if(email){el('examEmail').value=email;el('examPasswordWrap').hidden=true;el('examPassword').required=false;el('examSwitch').hidden=false;}
-  else{el('examPasswordWrap').hidden=false;el('examPassword').required=true;el('examSwitch').hidden=true;}
+  el('examEnter').disabled=busy;el('examEmail').readOnly=!!email;
+  if(email){el('examEmail').value=email;el('examPasswordWrap').hidden=true;el('examPassword').required=false;el('examSwitch').hidden=!!active;}
+  else{el('examEmail').value='';el('examPasswordWrap').hidden=false;el('examPassword').required=true;el('examSwitch').hidden=true;}
  }
- const ref=()=>ed.collection('teacher_workspaces').doc(tid).collection('exam_publications').doc(id);
- function inputText(label){const box=make('textarea');box.placeholder=label;box.maxLength=1000;box.rows=2;return box;}
- function render(exam,startedAt){
-  questions=exam.questions;el('examTitle').textContent=exam.name;el('examTeacher').textContent=exam.teacherName+' — '+exam.subject+' — '+(exam.className||'');
-  const host=el('examQuestions');host.replaceChildren();inputs.length=0;
+ function currentAnswers(){return inputs.map(x=>x.get().slice(0,12000));}
+ function saveDraft(){if(!active)return;const d=getLocal(active.uid);d.running=true;d.answers=currentAnswers();putLocal(active.uid,d);}
+ function complete(i){const a=inputs[i]?.get()||'';if(['match','enum'].includes(questions[i]?.kind)){try{return JSON.parse(a).every(v=>String(v).trim()!=='')}catch(e){return false}}return !!a.trim();}
+ function refreshNav(){
+  cards.forEach((c,i)=>c.hidden=order[pos]!==i);
+  const count=questions.filter((_,i)=>complete(i)).length;
+  el('examPosition').textContent=(pos+1)+' / '+questions.length;el('examAnswered').textContent=count+' 🔥';el('examExits').textContent=exitCount;
+  el('examProgressFill').style.width=(count/questions.length*100)+'%';
+  el('examPrev').disabled=pos===0;el('examNext').hidden=review||pos===order.length-1;el('examReview').hidden=!review||count===questions.length;el('examSend').hidden=!(pos===order.length-1||review||count===questions.length);
+ }
+ function focusQuestion(){refreshNav();window.scrollTo({top:0,behavior:'smooth'});}
+ function inputText(label){const box=make('textarea');box.placeholder=label;box.setAttribute('aria-label',label);box.maxLength=1000;box.rows=3;return box;}
+ function render(exam,startedAt,name,draft){
+  questions=exam.questions;order=shuffle(questions.map((_,i)=>i));pos=0;review=false;el('examTitle').textContent=exam.name;el('examTeacher').textContent=[exam.teacherName,exam.subject,exam.className].filter(Boolean).join(' — ');el('heading').textContent=exam.teacherName||'منصة الاختبارات';el('examStudentName').textContent=name||'طالب';
+  const host=el('examQuestions');host.replaceChildren();inputs=[];cards=[];
   questions.forEach((q,i)=>{
-   const card=make('section',undefined,'exam-q');card.append(make('div','السؤال '+(i+1)+' | '+q.score+' درجة','exam-q-meta'));
+   const card=make('section',undefined,'exam-q'),meta=make('div',undefined,'exam-q-meta');meta.append(make('span','السؤال '+(order.indexOf(i)+1),'exam-badge'),make('span',q.type+' | '+q.score+' درجة'));card.append(meta);
    if(q.passage)card.append(make('p',q.passage,'exam-passage'));
    card.append(make('h3',q.text));
    if(q.kind==='mcq'||q.kind==='tf'){
-    const sels=[];
-    q.opts.filter(v=>v.trim()).forEach((v,j)=>{const l=make('label',undefined,'exam-option'),r=make('input');r.type='radio';r.name='exam-q-'+i;r.value=v;l.append(r,make('span',v));card.append(l);sels.push(r);});
-    inputs.push(()=>sels.find(r=>r.checked)?.value||'');
+    const sels=[],grid=make('div',undefined,'exam-options');
+    shuffle(q.opts.filter(v=>v.trim())).forEach((v,j)=>{const l=make('label',undefined,'exam-option'),r=make('input');r.type='radio';r.name='exam-q-'+i;r.value=v;l.append(r,make('span','أبجد'[j]||String(j+1),'exam-letter'),make('span',v));grid.append(l);sels.push(r);});card.append(grid);
+    inputs.push({get:()=>sels.find(r=>r.checked)?.value||'',set:v=>sels.forEach(r=>r.checked=r.value===v)});
    }else if(q.kind==='match'){
-    const sels=[];q.opts.forEach(v=>{const l=make('label',v,'exam-match'),sel=make('select');const blank=make('option','اختر الإجابة');blank.value='';sel.append(blank);q.right.forEach((r,j)=>{const op=make('option',r);op.value=String(j+1);sel.append(op)});l.append(sel);card.append(l);sels.push(sel);});
-    inputs.push(()=>JSON.stringify(sels.map(s=>s.value)));
+    const sels=[];q.opts.forEach(v=>{const l=make('label',v,'exam-match'),sel=make('select');const blank=make('option','اختر الإجابة');blank.value='';sel.append(blank);shuffle(q.right.map((r,j)=>({r,j}))).forEach(({r,j})=>{const op=make('option',r);op.value=String(j+1);sel.append(op)});l.append(sel);card.append(l);sels.push(sel);});
+    inputs.push({get:()=>JSON.stringify(sels.map(s=>s.value)),set:v=>{try{JSON.parse(v).forEach((x,j)=>{if(sels[j])sels[j].value=x})}catch(e){}}});
    }else if(q.kind==='enum'){
     const els=[];for(let j=0;j<q.count;j++){const t=inputText('العنصر '+(j+1));card.append(t);els.push(t)}
-    inputs.push(()=>JSON.stringify(els.map(t=>t.value.trim())));
-   }else{const t=inputText('اكتب إجابتك');card.append(t);inputs.push(()=>t.value.trim());}
-   host.append(card);
+    inputs.push({get:()=>JSON.stringify(els.map(t=>t.value.trim())),set:v=>{try{JSON.parse(v).forEach((x,j)=>{if(els[j])els[j].value=x})}catch(e){}}});
+   }else{const t=inputText('اكتب إجابتك');card.append(t);inputs.push({get:()=>t.value.trim(),set:v=>t.value=v||''});}
+   cards.push(card);host.append(card);
   });
-  el('examLoginForm').hidden=true;el('examForm').hidden=false;
+  if(Array.isArray(draft.answers))inputs.forEach((x,i)=>x.set(draft.answers[i]));
+  el('examLoginForm').hidden=true;el('examSwitch').hidden=true;el('examForm').hidden=false;el('examNavMessage').textContent='';el('examResult').hidden=true;
   deadline=Math.min(exam.closesAt.toMillis(),exam.durationMinutes>0?startedAt.toMillis()+exam.durationMinutes*60000:Infinity);
-  clearInterval(timer);
-  const tick=()=>{if(!active)return;const left=deadline-Date.now();if(deadline>253000000000000){el('examTimer').textContent='';return;}el('examTimer').textContent='الوقت المتبقي: '+Math.max(0,Math.ceil(left/60000))+' دقيقة';if(left<=1200&&!busy){clearInterval(timer);submit(true);}};
-  timer=setInterval(tick,1000);
+  clearInterval(timer);refreshNav();saveDraft();
+  const tick=()=>{if(!active)return;const left=deadline-Date.now(),sec=Math.max(0,Math.ceil(left/1000)),clock=el('examTimer');clock.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');clock.className=sec<=60?'danger':sec<=180?'warning':'';if(left<=1200&&!busy)submit(true);};
+  tick();timer=setInterval(tick,1000);
+ }
+ function watchReceipt(sub){
+  if(receiptOff)receiptOff();el('examResult').hidden=false;el('examResult').textContent='✅ تم استلام إجاباتك. نتيجتك ستظهر هنا بعد تصحيح المعلم ومزامنة التحليلات.';
+  receiptOff=sub.onSnapshot(s=>{const d=s.data();if(!d)return;if(d.processed===true&&typeof d.result?.score==='number'){el('examResult').textContent='🎉 تم اعتماد النتيجة — درجتك: '+d.result.score+' من '+d.result.total+' | مرات الخروج: '+(d.result.exitCount||0);}},()=>{});
  }
  async function enter(){
   if(busy)return;busy=true;el('examEnter').disabled=true;msg('جاري التحقق من تسجيلك لدى المعلم...');
   try{
    const email=el('examEmail').value.trim().toLowerCase();if(!validEmail(email))throw Error('أدخل بريدك الصحيح.');
    let user=ea.currentUser;
-   if(!user||user.email.toLowerCase()!==email){
-    if(!el('examPassword').value)throw Error('أدخل كلمة مرور حساب الطالب.');
-    await ea.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-    user=(await ea.signInWithEmailAndPassword(email,el('examPassword').value)).user;
-   }
+   if(!user||user.email.toLowerCase()!==email){if(!el('examPassword').value)throw Error('أدخل كلمة مرور حساب الطالب.');await ea.setPersistence(firebase.auth.Auth.Persistence.SESSION);user=(await ea.signInWithEmailAndPassword(email,el('examPassword').value)).user;}
    const sub=ref().collection('submissions').doc(email),prior=await sub.get({source:'server'});
-   if(prior.exists){el('examLoginForm').hidden=true;msg('سبق أن أرسلت إجابات هذا الاختبار.');return;}
-   const snap=await ref().get({source:'server'});
-   if(!snap.exists)throw Error('الاختبار غير متاح.');
-   const exam=snap.data(),session=ref().collection('sessions').doc(email);
+   if(prior.exists){clearLocal(user.uid);el('examLoginForm').hidden=true;msg('سبق اعتماد إجاباتك في هذا الاختبار.');watchReceipt(sub);return;}
+   const snap=await ref().get({source:'server'});if(!snap.exists)throw Error('الاختبار غير متاح.');
+   const exam=snap.data(),session=ref().collection('sessions').doc(email),member=await ref().collection('members').doc(email).get({source:'server'});
    let sessionSnap=await session.get({source:'server'});
    if(!sessionSnap.exists){try{await session.set({uid:user.uid,email,startedAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){if(!(await session.get({source:'server'})).exists)throw e;}sessionSnap=await session.get({source:'server'});}
-   const startedAt=sessionSnap.data()?.startedAt;if(!startedAt)throw Error('تعذر بدء وقت الاختبار.');
+   const startedAt=sessionSnap.data()?.startedAt;if(!startedAt||sessionSnap.data()?.uid!==user.uid)throw Error('تعذر بدء وقت الاختبار.');
+   let draft=getLocal(user.uid);if(draft.running){draft.running=false;draft.pending=[...(draft.pending||[]),newEvent('reload')];putLocal(user.uid,draft);}
+   const state={uid:user.uid,email,sub,session};await flushEvents(state);
    if(exam.durationMinutes>0&&startedAt.toMillis()+exam.durationMinutes*60000<=Date.now())throw Error('انتهت مدة الاختبار.');
-   active={uid:user.uid,email,sub};render(exam,startedAt);msg('يمكنك الإجابة ثم إرسال الاختبار.');
+   const events=await session.collection('integrity_events').get({source:'server'});exitCount=events.size;
+   if(ea.currentUser?.uid!==user.uid)throw Error('تغير حساب الطالب.');
+   active=state;render(exam,startedAt,member.data()?.name,getLocal(user.uid));msg(exitCount?'استأنفت الاختبار، مرات الخروج المسجلة: '+exitCount:'بدأ الاختبار؛ أجب عن الأسئلة ثم اعتمد النتيجة.');
   }catch(e){msg(e.code==='permission-denied'?'الاختبار غير متاح لك: تحقق من اعتماد حسابك وتسجيلك لدى المعلم ووقت الاختبار.':e.code?.startsWith('auth/')?'تعذر الدخول؛ تحقق من بريد الطالب وكلمة مروره.':e.message,true);}
   finally{busy=false;el('examEnter').disabled=false;el('examPassword').value='';}
  }
+ function interrupt(reason,unloading=false){
+  if(!active||busy)return;
+  const state=active;saveDraft();const d=getLocal(state.uid);d.running=false;d.pending=[...(d.pending||[]),newEvent(reason)];putLocal(state.uid,d);
+  reset();msg('⚠️ تم إيقاف الاختبار بسبب '+reasonText[reason]+'؛ يتم تسجيل المحاولة. يمكنك الاستئناف خلال الوقت المتبقي.',true);flushEvents(state).catch(()=>{});
+ }
  async function submit(auto=false){
   if(!active||busy)return;
-  if(!auto&&!confirm('إرسال الإجابات نهائيًا؟ لن يمكنك تعديلها بعد الإرسال.'))return;
+  if(!auto){const pending=order.findIndex(i=>!complete(i));if(pending!==-1){review=true;pos=pending;el('examNavMessage').textContent='⚠️ لم تجب عن السؤال '+(pos+1)+' بالكامل. أكمل الأسئلة المتبقية.';focusQuestion();return;}if(!confirm('إرسال الإجابات نهائيًا؟ لن يمكنك تعديلها بعد الإرسال.'))return;}
   busy=true;el('examSend').disabled=true;msg('جارٍ إرسال الإجابات...');
   try{
-   const answers=inputs.map(fn=>fn().slice(0,12000));if(ea.currentUser?.uid!==active.uid)throw Error('انتهت جلسة الطالب.');
-   try{await active.sub.set({uid:active.uid,email:active.email,answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp(),processed:false});}catch(e){if(!(await active.sub.get({source:'server'})).exists)throw e;}
-   clearInterval(timer);active=null;el('examForm').hidden=true;el('examLoginForm').hidden=true;el('examTimer').textContent='';msg('تم إرسال إجاباتك بنجاح. ستظهر نتيجتك عند معلمك.');
-  }catch(e){msg('لم يتأكد الإرسال. '+(e.code==='permission-denied'?'تحقق من وقت الاختبار وصلاحيتك.':'أعد المحاولة قبل نهاية الوقت.'),true);}
+   const state=active,answers=currentAnswers();if(ea.currentUser?.uid!==state.uid)throw Error('انتهت جلسة الطالب.');
+   try{await state.sub.set({uid:state.uid,email:state.email,answers,submittedAt:firebase.firestore.FieldValue.serverTimestamp(),processed:false});}catch(e){if(!(await state.sub.get({source:'server'})).exists)throw e;}
+   clearInterval(timer);clearLocal(state.uid);active=null;el('examForm').hidden=true;el('examLoginForm').hidden=true;el('examSwitch').hidden=false;msg('تم إرسال إجاباتك بنجاح.');watchReceipt(state.sub);
+  }catch(e){msg('لم يتأكد الإرسال. '+(e.code==='permission-denied'?'تحقق من وقت الاختبار وصلاحيتك.':'أعد المحاولة قبل نهاية الوقت.'),true);if(Date.now()>deadline+15000){clearInterval(timer);}}
   finally{busy=false;el('examSend').disabled=false;}
  }
  try{
@@ -1429,7 +1522,15 @@ async function startSharedExam(){
   ea.onAuthStateChanged(syncSession,e=>msg('تعذر التحقق من جلسة الطالب.',true));
   el('examLoginForm').onsubmit=e=>{e.preventDefault();enter();};
   el('examForm').onsubmit=e=>{e.preventDefault();submit();};
-  el('examSwitch').onclick=async()=>{if(active&&!confirm('الخروج من الاختبار؟'))return;reset();await ea.signOut();msg('أدخل حساب الطالب.');};
+  el('examQuestions').oninput=()=>{saveDraft();refreshNav();el('examNavMessage').textContent='';};
+  el('examPrev').onclick=()=>{if(pos>0){review=false;pos--;focusQuestion();}};
+  el('examNext').onclick=()=>{if(pos<order.length-1){pos++;focusQuestion();}};
+  el('examReview').onclick=()=>{const rest=order.findIndex((i,p)=>p>pos&&!complete(i)),first=rest<0?order.findIndex(i=>!complete(i)):rest;if(first>=0){pos=first;focusQuestion();}};
+  el('examStop').onclick=()=>{if(confirm('إيقاف الاختبار؟ سيُسجل الخروج ويستمر العد التنازلي.'))interrupt('stop');};
+  el('examSwitch').onclick=async()=>{if(active)return;reset();await ea.signOut();msg('أدخل حساب الطالب.');};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt('leave');});
+  document.addEventListener('keydown',e=>{if(active&&(e.key==='F5'||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='r'))){e.preventDefault();interrupt('reload');}});
+  window.addEventListener('pagehide',()=>interrupt('reload',true));
  }catch(e){msg('تعذر الاتصال بالاختبار.',true);}
 }
 
