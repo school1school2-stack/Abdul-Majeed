@@ -52,7 +52,8 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <style>#schoolAdminPanel{position:fixed;inset:0;z-index:6000;background:#0d302b9c;overflow:auto;padding:16px}.school-modal{background:white;border-top:6px solid #087862;border-radius:20px;max-width:1100px;margin:0 auto;padding:22px;box-shadow:0 20px 65px #0d302b55}.school-section{background:#f5faf7;border:1px solid #dbe8e2;border-radius:15px;padding:16px;margin-top:15px}.school-section h3{margin:0 0 12px;color:#123d3a;font-size:18px}.school-note{color:#526760;line-height:1.7;font-size:14px;white-space:pre-wrap}.school-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.school-list{display:grid;gap:8px;margin-top:12px}.school-item{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #dbe8e2;border-radius:10px;background:#fff;padding:9px}.school-item{flex-wrap:wrap}.school-item>span{flex:1;min-width:110px;overflow-wrap:anywhere}.school-item-actions{display:flex;flex-wrap:wrap;gap:5px}.school-danger{background:#fce8e7!important;color:#a33d34!important}.school-item button,.school-table button{width:auto;margin:0;padding:8px 11px;font-size:13px}.school-light{background:#e3f0eb!important;color:#19574c!important}.school-link,.school-filters,.school-head{display:flex;align-items:center;gap:12px;justify-content:space-between}.school-link input{flex:1;min-width:0;margin:0}.school-link button{width:auto;margin:0;white-space:nowrap}.school-filters input{flex:1;margin:0}.school-filters select,#schoolAdminPanel select,#registrationArea select{font:inherit;width:100%;border:1px solid #c3d8d0;border-radius:10px;padding:12px;color:#123d3a;background:white;margin:4px 0 12px}.school-filters select{width:auto;margin:0}.school-pill{background:#fff3db;color:#96640b;border-radius:99px;padding:8px 13px;font-size:13px}.school-table{margin-top:12px;overflow:auto;max-height:50vh;border:1px solid #dbe8e2;border-radius:10px}.school-table table{width:100%;min-width:660px;border-collapse:collapse}.school-table th{background:#16483f;color:white;padding:12px;text-align:right;position:sticky;top:0}.school-table td{padding:10px;border-bottom:1px solid #e1e9e5;font-size:13px;vertical-align:middle}.school-table tr:nth-child(even){background:white}.school-table button{margin:3px}.school-table .reject{background:#ad4c47}.school-register{max-width:620px;margin:22px auto}.school-register button{width:100%;margin:6px 0}.school-register a{color:#087862;font-weight:bold}#registrationArea{padding:10px}#schoolAdminPanel[hidden],#registrationArea[hidden]{display:none!important}
 @media(max-width:620px){.school-grid{grid-template-columns:1fr}.school-modal{padding:12px}.school-filters,.school-link{flex-wrap:wrap}.school-link input{flex-basis:100%}.school-head{flex-wrap:wrap}}
-</style></head><body><div id="earlyRouteLoading" role="status">جاري فتح البوابة...</div>
+</style><style>.school-counts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}.school-counts .school-count{background:#e8f1f8;color:#264d70;border:1px solid #d2e1eb;border-radius:10px;padding:10px 6px;font:inherit;font-weight:700;width:100%;margin:0}.school-counts .school-count[aria-pressed="true"]{background:#285c81;color:white}.school-filters input{min-width:140px;flex:1}.school-filters select{min-width:145px;flex:1}.school-table td button{margin:3px!important}.school-table td{overflow-wrap:anywhere}#schoolRequestLoad{margin:6px 0;color:#46647c}@media(max-width:650px){.school-counts{grid-template-columns:repeat(2,minmax(0,1fr))}.school-counts .school-count:first-child{grid-column:1/-1}}</style>
+</head><body><div id="earlyRouteLoading" role="status">جاري فتح البوابة...</div>
 <header><div><h1 id="heading">بوابة المعلمين الموحدة</h1><p id="identity">منصة تعليمية موحدة للمعلمين</p></div><div id="nav" hidden><button id="home">الرئيسية</button><button id="insightNav" type="button">لوحة المعلومات</button><button id="roleSwitch" hidden type="button" style="background:#fff;color:#115e59;font-weight:800">بوابتي كمعلم</button><button id="registryButton">سجل الطلاب</button><button id="schoolAdminButton" hidden>المراحل والفصول والتسجيل</button><button id="logout">تسجيل الخروج</button></div></header>
 <main id="main"><section id="login" class="panel"><h2>تسجيل الدخول</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="submit" type="submit" disabled>دخول</button></form><p id="status" role="status">جاري تهيئة الاتصال...</p></section>
 <section id="dashboard" hidden><h2 id="welcome"></h2><p><a href="?portal=student" target="_blank" rel="noopener" style="color:#087862;font-weight:700">🎓 رابط بوابة الطلاب الموحدة</a></p><div class="cards"><button class="card" id="insightHomeCard" type="button"><span>📈</span><b>لوحة المعلومات</b><small>مؤشرات الأداء والحضور والدرجات</small></button><button class="card" data-module="tracking"><span>📋</span><b>منصة المتابعة</b><small>الحضور والغياب والسلوك والدرجات والتقارير</small></button><button class="card" data-module="analysis"><span>📊</span><b>منصة التحليلات</b><small>تحليل النتائج والإحصاءات والتقارير</small></button><button class="card" data-module="questions"><span>📝</span><b>منصة مصفوفة الأسئلة</b><small>إنشاء النماذج وإدارة الاختبارات</small></button></div></section></main>
@@ -81,7 +82,7 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
  <section class="school-section"><h3>رابط تسجيل الطلاب</h3><div class="school-link"><input id="schoolRegLink" readonly dir="ltr" aria-label="رابط التسجيل"><button id="schoolCopyLink" type="button">نسخ الرابط</button></div><p class="school-note">يسجل الطالب اسمه وبريده وفصله ويختار كلمة مروره بنفسه؛ يظهر الطلب هنا لاعتماده يدويًا دون إرسال رسالة تحقق. تحقق من هوية الطالب وبياناته عبر السجل المدرسي قبل الاعتماد.</p></section>
  <div class="school-head" style="margin:12px 0"><label style="margin:0;font-weight:normal"><input type="checkbox" id="schoolShowArchived" style="width:auto;margin:0 0 0 6px"> عرض المحذوفات (استعادة أو حذف الفصل نهائيًا)</label></div><div class="school-grid"><section class="school-section"><h3>المراحل</h3><form id="schoolStageForm"><label for="schoolStageName">اسم المرحلة / الصف</label><input id="schoolStageName" placeholder="مثال: أول ثانوي" maxlength="80" required><button type="submit">إضافة المرحلة</button></form><div id="schoolStageList" class="school-list"></div></section>
  <section class="school-section"><h3>الفصول</h3><form id="schoolClassForm"><label for="schoolClassStage">المرحلة</label><select id="schoolClassStage" required></select><label for="schoolClassName">اسم الفصل</label><input id="schoolClassName" placeholder="مثال: رابع أو 4" maxlength="80" required><button type="submit">إضافة الفصل</button></form><div id="schoolClassList" class="school-list"></div></section></div>
- <section class="school-section"><div class="school-head"><h3>طلبات تسجيل الطلاب</h3><strong id="schoolPending" class="school-pill">0 معلقة</strong></div><div class="school-filters"><input type="search" id="schoolSearch" placeholder="ابحث بالاسم أو البريد أو الفصل"><select id="schoolRequestFilter"><option value="pending">الطلبات المعلقة</option><option value="all">جميع الطلبات</option><option value="approved">المعتمدة</option><option value="rejected">المرفوضة</option></select></div><div class="school-table"><table><thead><tr><th>الطالب</th><th>البريد</th><th>المرحلة والفصل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="schoolRequests"></tbody></table></div></section>
+ <section class="school-section"><div class="school-head"><h3>طلبات تسجيل الطلاب</h3><button type="button" id="schoolRefresh" class="school-light">تحديث القائمة</button></div><div id="schoolCounts" class="school-counts"></div><p id="schoolRequestLoad" class="school-note" role="status"></p><div class="school-filters"><input type="search" id="schoolSearch" placeholder="ابحث بالاسم أو البريد أو الفصل"><select id="schoolRequestFilter" aria-label="حالة التسجيل"><option value="all">جميع الطلاب والطلبات</option><option value="pending">الطلبات المعلقة</option><option value="approved">المقبولة / المعتمدة</option><option value="rejected">المرفوضة</option><option value="deleted">المحذوفة</option></select></div><div class="school-table"><table><thead><tr><th>الطالب</th><th>البريد</th><th>المرحلة والفصل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="schoolRequests"></tbody></table></div></section>
  <p id="schoolAdminStatus" class="school-note" role="status"></p></div></section>
 <section id="registrationArea" hidden><div class="studentPrivateCard school-register">
  <h2>تسجيل الطالب</h2><p class="school-note">سجّل بياناتك المدرسية واختر فصلك. انتظر اعتماد المسؤول؛ لا يلزم فتح بريدك أو تأكيده.</p>
@@ -454,7 +455,7 @@ async function saveDirectory(){
 async function registryAction(action,r){
  if(registryRole()!=='admin'||registryBusy)return;
  if(action==='copyEmail')return copyRegistry(r.email||'');if(action==='copyName')return copyRegistry(r.name||'');if(action==='copyBoth')return copyRegistry((r.name||'')+'\n'+(r.email||''));
- if(action==='delete'){if(!confirm('حذف الطالب من السجل المركزي فقط؟ لن تُحذف سجلات المعلمين.'))return;setRegistryBusy(true);try{await studentDirectory().doc(r.id).delete();registryStatus('حُذف من السجل المركزي.');}catch(e){registryStatus('تعذر الحذف: '+(e.code||e.message),true);}finally{setRegistryBusy(false);}return;}
+ if(action==='delete'){if(!confirm('حذف تسجيل الطالب من السجل المركزي والطلبات ونقله إلى المحذوفات؟ تبقى حسابات المصادقة وسجلات المعلمين محفوظة.'))return;setRegistryBusy(true);try{await archiveStudentRegistration(r.id);registryStatus('حُذف التسجيل ونُقل إلى المحذوفات في مركز التسجيل.');}catch(e){registryStatus('تعذر الحذف: '+(e.code||e.message),true);}finally{setRegistryBusy(false);}return;}
  if(action==='edit'){
   const name=prompt('اسم الطالب',r.name||'');if(name===null)return;
   const raw=prompt('البريد الإلكتروني',r.email||'');if(raw===null)return;const email=normalizeEmail(raw);
@@ -1217,14 +1218,37 @@ el('studentAccountForm').onsubmit=saveStudentAccount;
 const schoolRegistrationURL=BASE+'?portal=register';
 const schoolStudentEmail=email=>/^s[0-9]+@rb\.moe\.gov\.sa$/.test(email);
 const stagesRef=db=>db.collection('school_stages'),classesRef=db=>db.collection('school_classes'),requestsRef=db=>db.collection('student_enrollments');
-let schoolStops=[],schoolStages=[],schoolClasses=[],schoolRequests=[],schoolEpoch=0,schoolBusy=false;
+const schoolArchiveRef=db=>db.collection('school_enrollment_archive');
+let schoolStops=[],schoolStages=[],schoolClasses=[],schoolRequests=[],schoolCentral=[],schoolArchives=[],schoolSourceState={},schoolEpoch=0,schoolBusy=false;
+function schoolRegistrationRows(requests,central,archives){
+ const rows=new Map();
+ for(const a of archives){const email=String(a.email||a.id||'').trim().toLowerCase();if(email)rows.set(email,{...a,id:email,email,status:'deleted'});}
+ for(const c of central){const email=String(c.email||c.id||'').trim().toLowerCase();if(email)rows.set(email,{...c,id:email,email,status:'approved',central:true,uid:c.approvedUid||''});}
+ for(const r of requests){const email=String(r.email||r.id||'').trim().toLowerCase();if(!email)continue;const before=rows.get(email),c=before?.central?before:null;rows.set(email,{...(c||{}),...r,id:email,email,central:!!c,request:true,status:['pending','approved','rejected'].includes(r.status)?r.status:'pending'});}
+ return [...rows.values()].sort((a,b)=>schoolCompare(a.name,b.name)||schoolCompare(a.email,b.email));
+}
+async function archiveStudentRegistration(id){
+ const email=String(id||'').trim().toLowerCase();if(!validEmail(email))throw Error('البريد غير صالح.');
+ const req=requestsRef(fsDb).doc(email),dir=studentDirectory().doc(email),archive=schoolArchiveRef(fsDb).doc(email);
+ await fsDb.runTransaction(async tx=>{
+  const [r,c,a]=await Promise.all([tx.get(req),tx.get(dir),tx.get(archive)]);
+  if(!r.exists&&!c.exists){if(a.exists)return;throw Error('لا يوجد تسجيل حالي لهذا الطالب.');}
+  const rd=r.exists?r.data():{},cd=c.exists?c.data():{};
+  if((rd.email&&rd.email!==email)||(cd.email&&cd.email!==email))throw Error('البريد غير مطابق للوثيقة.');
+  const uid=rd.uid||cd.approvedUid||'';
+  if(rd.uid&&cd.approvedUid&&rd.uid!==cd.approvedUid)throw Error('تعارض حساب الطالب؛ راجع المسؤول قبل الحذف.');
+  tx.set(archive,{email,name:String(rd.name||cd.name||''),uid,stageId:String(rd.stageId||cd.stageId||''),classId:String(rd.classId||cd.classId||''),stageName:String(cd.stageName||''),className:String(cd.className||''),group:String(cd.group||''),previousStatus:rd.status||'approved',deletedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(r.exists)tx.delete(req);if(c.exists)tx.delete(dir);
+ });
+}
+
 const schoolNode=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
 const schoolCollator=new Intl.Collator('ar',{numeric:true,sensitivity:'base'});
 function schoolCompare(a,b){return schoolCollator.compare(String(a??''),String(b??''));}
 function sortedSchoolRows(rows,isClass=false){return [...rows].sort((a,b)=>(isClass?schoolCompare(stageName(a.stageId),stageName(b.stageId)):0)||schoolCompare(a.name,b.name)||schoolCompare(a.id,b.id));}
 function fillSchoolSelect(select,placeholder,rows,label=x=>x.name,preferred=select.value){select.replaceChildren(new Option(placeholder,''));for(const r of [...rows].sort((a,b)=>schoolCompare(label(a),label(b))||schoolCompare(a.id,b.id)))select.add(new Option(label(r),r.id));if(rows.some(r=>r.id===preferred))select.value=preferred;}
 function schoolAdminMessage(msg,bad=false){const n=el('schoolAdminStatus');n.textContent=msg;n.style.color=bad?'#b91c1c':'#126451';}
-function closeSchoolAdmin(){schoolEpoch++;schoolStops.forEach(f=>f());schoolStops=[];schoolStages=[];schoolClasses=[];schoolRequests=[];schoolBusy=false;el('schoolShowArchived').checked=false;el('schoolAdminPanel').hidden=true;el('schoolRequests').replaceChildren();el('schoolStageList').replaceChildren();el('schoolClassList').replaceChildren();}
+function closeSchoolAdmin(){schoolEpoch++;schoolStops.forEach(f=>f());schoolStops=[];schoolStages=[];schoolClasses=[];schoolRequests=[];schoolCentral=[];schoolArchives=[];schoolSourceState={};schoolBusy=false;el('schoolShowArchived').checked=false;el('schoolAdminPanel').hidden=true;el('schoolRequests').replaceChildren();el('schoolStageList').replaceChildren();el('schoolClassList').replaceChildren();}
 function schoolAdminAllowed(){return registryRole()==='admin';}
 function stageName(id){return schoolStages.find(x=>x.id===id)?.name||'مرحلة غير متاحة';}
 function className(id){return schoolClasses.find(x=>x.id===id)?.name||'فصل غير متاح';}
@@ -1245,28 +1269,41 @@ function renderSchoolAdmin(){
    line.append(label,actions);host.append(line);}
   if(!visible.length)host.append(schoolNode('p','لا توجد بيانات في هذه القائمة.','school-note'));
  }
- el('schoolPending').textContent=schoolRequests.filter(r=>r.status==='pending').length+' معلقة';
- const q=el('schoolSearch').value.trim().toLowerCase(),filter=el('schoolRequestFilter').value,body=el('schoolRequests');body.replaceChildren();
- const rows=schoolRequests.filter(r=>(filter==='all'||r.status===filter)&&[r.name,r.email,stageName(r.stageId),className(r.classId)].join(' ').toLowerCase().includes(q));
+ const entries=schoolRegistrationRows(schoolRequests,schoolCentral,schoolArchives),states=['all','pending','approved','rejected','deleted'],labels=['الكل','المعلقة','المقبولة','المرفوضة','المحذوفة'],filter=el('schoolRequestFilter').value;
+ const counts=el('schoolCounts');counts.replaceChildren();
+ const ready=['requests','central','archive'].every(k=>schoolSourceState[k]==='ready'), failed=Object.entries(schoolSourceState).filter(([,v])=>v!=='ready'&&v!=='loading');
+ for(let i=0;i<states.length;i++){const key=states[i],n=entries.filter(r=>key==='all'||r.status===key).length,b=schoolNode('button',labels[i]+' · '+(ready?n:'—'),'school-count');b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>{el('schoolRequestFilter').value=key;renderSchoolAdmin();};counts.append(b);}
+ const load=el('schoolRequestLoad');load.textContent=ready?(failed.length?'تم تحميل الطلاب؛ تعذر تحميل بعض المراحل أو الفصول.':'تم تحميل الطلاب والطلبات من السحابة.'):(failed.length?'البيانات غير مكتملة: '+failed.map(([k,v])=>({requests:'الطلبات',central:'السجل المركزي',archive:'المحذوفات',stages:'المراحل',classes:'الفصول'}[k]||k)+' ('+v+')').join('، ')+' — اضغط تحديث القائمة.':'جاري تحميل قوائم الطلاب من السحابة…');
+ const q=el('schoolSearch').value.trim().toLowerCase(),body=el('schoolRequests');body.replaceChildren();
+ const stageLabel=r=>schoolStages.find(x=>x.id===r.stageId)?.name||r.stageName||'',classLabel=r=>schoolClasses.find(x=>x.id===r.classId)?.name||r.className||'';
+ const rowClass=r=>[stageLabel(r),classLabel(r)].filter(Boolean).join(' / ')||r.group||'غير محدد';
+ const rows=entries.filter(r=>(filter==='all'||r.status===filter)&&[r.name,r.email,rowClass(r)].join(' ').toLowerCase().includes(q));
  for(const r of rows){
   const available=schoolStages.some(s=>s.id===r.stageId&&s.active&&!s.deleted)&&schoolClasses.some(c=>c.id===r.classId&&c.stageId===r.stageId&&c.active&&!c.deleted);
-  const tr=body.insertRow();for(const value of [r.name,r.email,stageName(r.stageId)+' / '+className(r.classId),r.status==='approved'?'معتمد':r.status==='rejected'?'مرفوض':!available?'الفصل غير متاح — يختار الطالب فصلًا آخر':'بانتظار اعتماد المسؤول'])makeCell(tr,value);
+  const status=r.status==='deleted'?'محذوف من التسجيل':r.status==='approved'?(r.central?'معتمد':'اعتماد سابق — غير موجود في السجل المركزي'):r.status==='rejected'?'مرفوض':!available?'بانتظار الاعتماد — راجع الفصل':'بانتظار اعتماد المسؤول';
+  const tr=body.insertRow();for(const value of [r.name||'طالب',r.email,rowClass(r),status])makeCell(tr,value);
   const cell=tr.insertCell();
   const requestAction=(title,cls,fn,disabled=false)=>{const b=schoolNode('button',title,cls);b.type='button';b.disabled=schoolBusy||disabled;b.onclick=fn;cell.append(b);};
   if(r.status==='pending'){requestAction('اعتماد','',()=>reviewSchoolRequest(r.id,true),!available);requestAction('رفض','reject',()=>reviewSchoolRequest(r.id,false));}
-  else if(r.status==='rejected'){requestAction('التراجع عن الرفض','school-light',()=>manageSchoolRequest(r.id,'reopen'));}
-  if(r.status==='pending'||r.status==='rejected')requestAction('حذف الطلب نهائيًا','reject',()=>manageSchoolRequest(r.id,'delete'));
-  else cell.textContent='—';
+  if(r.status==='rejected'||(r.status==='approved'&&!r.central))requestAction('إعادة للمراجعة','school-light',()=>manageSchoolRequest(r.id,'reopen'));
+  if(r.status==='deleted'){requestAction('حذف نهائي من المحذوفات','reject',()=>manageSchoolRequest(r.id,'purge'));}
+  else requestAction('حذف التسجيل','reject',()=>manageSchoolRequest(r.id,'delete'),!ready);
  }
- if(!rows.length){const cell=body.insertRow().insertCell();cell.colSpan=5;cell.textContent='لا توجد طلبات مطابقة.';}
+ if(!rows.length){const cell=body.insertRow().insertCell();cell.colSpan=5;cell.textContent=ready?'لا توجد طلبات مطابقة.':failed.length?'تعذر التحقق من القائمة. أعد التحديث.':'جاري تحميل البيانات…';}
 }
 function openSchoolAdmin(){
- if(!schoolAdminAllowed())return;closeSchoolAdmin();registryClose();const gen=schoolEpoch;el('schoolAdminPanel').hidden=false;el('schoolRegLink').value=schoolRegistrationURL;schoolAdminMessage('جاري تحميل المراحل والطلبات...');
- const fail=e=>{if(gen===schoolEpoch)schoolAdminMessage('تعذر تحميل البيانات: '+(e.code||e.message),true);};
- for(const [ref,set] of [[stagesRef(fsDb),v=>schoolStages=v],[classesRef(fsDb),v=>schoolClasses=v],[requestsRef(fsDb),v=>schoolRequests=v]]){
-  schoolStops.push(ref.onSnapshot({includeMetadataChanges:true},snap=>{if(gen!==schoolEpoch||snap.metadata.fromCache)return;set(snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')));renderSchoolAdmin();if(el('schoolAdminStatus').textContent==='جاري تحميل المراحل والطلبات...')schoolAdminMessage('تم الاتصال بالسحابة.');},fail));
+ if(!schoolAdminAllowed())return;closeSchoolAdmin();registryClose();const gen=schoolEpoch;el('schoolAdminPanel').hidden=false;el('schoolRegLink').value=schoolRegistrationURL;el('schoolRequestFilter').value='all';el('schoolSearch').value='';schoolAdminMessage('');
+ const sources=[['stages',stagesRef(fsDb),v=>schoolStages=v],['classes',classesRef(fsDb),v=>schoolClasses=v],['requests',requestsRef(fsDb),v=>schoolRequests=v],['central',studentDirectory(),v=>schoolCentral=v],['archive',schoolArchiveRef(fsDb),v=>schoolArchives=v]];
+ sources.forEach(([key])=>schoolSourceState[key]='loading');renderSchoolAdmin();
+ for(const [key,ref,set] of sources){
+  const fail=e=>{if(gen!==schoolEpoch||!schoolAdminAllowed())return;schoolSourceState[key]=e.code||'تعذر الاتصال';renderSchoolAdmin();};
+  const receive=snap=>{if(gen!==schoolEpoch||!schoolAdminAllowed()||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;set(snap.docs.map(d=>({...d.data(),id:d.id})));schoolSourceState[key]='ready';renderSchoolAdmin();};
+  schoolStops.push(ref.onSnapshot({includeMetadataChanges:true},receive,fail));
+  // A bounded independent server read makes missing sources visible even if the listener only returns cached data.
+  timeout(ref.get({source:'server'})).then(snap=>{if(schoolSourceState[key]!=='ready')receive(snap);}).catch(e=>{if(gen===schoolEpoch&&schoolSourceState[key]!=='ready')fail(e);});
  }
 }
+el('schoolRefresh').onclick=()=>{if(!schoolBusy)openSchoolAdmin();};
 async function schoolAdminAction(fn,success){
  if(!schoolAdminAllowed()||schoolBusy)return;schoolBusy=true;renderSchoolAdmin();try{await fn();schoolAdminMessage(success);}catch(e){schoolAdminMessage('تعذر الحفظ: '+(e.code||e.message),true);}finally{schoolBusy=false;renderSchoolAdmin();}
 }
@@ -1308,24 +1345,17 @@ async function changeSchoolActive(isClass,row){
 el('schoolStageForm').onsubmit=e=>{e.preventDefault();const name=normalizeStudentName(el('schoolStageName').value);if(!validName(name)||name.length>80){schoolAdminMessage('أدخل اسمًا صالحًا.',true);return;}if(schoolStages.some(r=>r.name===name)){schoolAdminMessage('المرحلة موجودة بالفعل.',true);return;}schoolAdminAction(async()=>{await stagesRef(fsDb).add({name,active:true});el('schoolStageName').value='';},'تمت إضافة المرحلة.');};
 el('schoolClassForm').onsubmit=e=>{e.preventDefault();const name=normalizeStudentName(el('schoolClassName').value),stageId=el('schoolClassStage').value;if(!validName(name)||name.length>80||!schoolStages.some(x=>x.id===stageId&&x.active)){schoolAdminMessage('اختر مرحلة نشطة واسم فصل صالحًا.',true);return;}if(schoolClasses.some(r=>r.name===name&&r.stageId===stageId)){schoolAdminMessage('الفصل موجود بالفعل.',true);return;}schoolAdminAction(async()=>{await classesRef(fsDb).add({name,stageId,active:true});el('schoolClassName').value='';},'تمت إضافة الفصل.');};
 async function manageSchoolRequest(id,action){
- if(!schoolAdminAllowed()||schoolBusy||!['reopen','delete'].includes(action))return;
- const reopen=action==='reopen';
- if(!confirm(reopen?'التراجع عن الرفض وإعادة الطلب للمراجعة؟':'حذف طلب التسجيل نهائيًا؟ يستطيع الطالب إرسال طلب جديد باستخدام حسابه الحالي. لن تُحذف كلمة مروره أو سجلاته الدراسية.'))return;
- await schoolAdminAction(async()=>{
-  await fsDb.runTransaction(async tx=>{
-   const ref=requestsRef(fsDb).doc(id),snap=await tx.get(ref);
-   if(!snap.exists)throw Error('الطلب غير موجود.');
-   const r=snap.data();
-   if(reopen){
-    if(r.status!=='rejected')throw Error('الطلب لم يعد مرفوضًا.');
-    tx.update(ref,{status:'pending',reviewedAt:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-   }else{
-    if(!['pending','rejected'].includes(r.status))throw Error('لا يمكن حذف طلب طالب معتمد من هنا.');
-    tx.delete(ref);
-   }
-  });
-  if(reopen)el('schoolRequestFilter').value='pending';
- },reopen?'تم التراجع عن الرفض. يمكنك الآن اعتماد الطالب بعد التحقق من البريد.':'تم حذف الطلب نهائيًا. يمكن للطالب إرسال طلب جديد بالحساب نفسه.');
+ if(!schoolAdminAllowed()||schoolBusy||!['reopen','delete','purge'].includes(action))return;
+ if(action==='delete'){
+  if(!confirm('حذف تسجيل الطالب من الطلبات والسجل المركزي ونقله إلى المحذوفات؟ سيُمنع من الوصول عبر التسجيل المعتمد حتى يعاد اعتماده. تبقى حسابه وكلمة مروره ودرجات المعلمين محفوظة.'))return;
+  await schoolAdminAction(async()=>{await archiveStudentRegistration(id);el('schoolRequestFilter').value='deleted';},'تم حذف التسجيل من الطلبات والسجل المركزي ونقله إلى المحذوفات. يمكن للطالب التسجيل مجددًا بحسابه الحالي.');return;
+ }
+ if(action==='purge'){
+  if(!confirm('حذف سجل المحذوفات نهائيًا؟ لن يحذف هذا حساب المصادقة أو الدرجات الدراسية.'))return;
+  await schoolAdminAction(async()=>{await fsDb.runTransaction(async tx=>{const ref=schoolArchiveRef(fsDb).doc(id),req=requestsRef(fsDb).doc(id),dir=studentDirectory().doc(id);const [a,r,c]=await Promise.all([tx.get(ref),tx.get(req),tx.get(dir)]);if(r.exists||c.exists)throw Error('للطالب تسجيل جديد؛ حدّث القائمة.');if(a.exists)tx.delete(ref);});},'تم حذف سجل المحذوفات نهائيًا.');return;
+ }
+ if(!confirm('إعادة الطلب للمراجعة؟'))return;
+ await schoolAdminAction(async()=>{await fsDb.runTransaction(async tx=>{const ref=requestsRef(fsDb).doc(id),snap=await tx.get(ref),central=await tx.get(studentDirectory().doc(id));if(!snap.exists||!(snap.data().status==='rejected'||(snap.data().status==='approved'&&!central.exists)))throw Error('الطلب غير قابل لإعادة المراجعة.');tx.update(ref,{status:'pending',reviewedAt:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});});el('schoolRequestFilter').value='pending';},'تمت إعادة الطلب للمراجعة.');
 }
 async function reviewSchoolRequest(id,approve){
  if(!confirm(approve?'هل تحققت من هوية الطالب وبريده في السجل المدرسي؟ الاعتماد يسمح لهذا الحساب بالاطلاع على درجاته وسجلاته.':'رفض طلب التسجيل؟ يمكن للطالب إعادة الطلب.'))return;
