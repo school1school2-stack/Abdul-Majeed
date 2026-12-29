@@ -93,7 +93,11 @@ html[data-route="teacher-card"] #dashboard,html[data-route="teacher-card"] #regi
  <p id="enrollClassNotice" role="status" style="color:#a33d34;font-size:14px" hidden>الفصل السابق غير متاح الآن؛ اختر مرحلة وفصلًا متاحين ثم أعد إرسال طلبك.</p><p id="enrollStatus" role="status" class="school-note"></p><a href="?portal=student">الانتقال إلى بوابة الطالب الموحدة</a>
 </div></section>
 
-<section id="studentArea" hidden><div id="studentLoginCard" class="studentPrivateCard" style="max-width:600px;margin:25px auto"><h2 id="studentLoginTitle">دخول الطالب</h2><form id="studentLoginForm"><label for="studentEmail">البريد الإلكتروني للطالب</label><input id="studentEmail" type="email" autocomplete="email" required><div id="studentPasswordFields"><label for="studentPassword">كلمة مرور الطالب</label><input id="studentPassword" type="password" autocomplete="current-password" minlength="8" placeholder="كلمة المرور التي أنشأتها مع معلمك"></div><label><input type="checkbox" id="studentRemember"> تذكر دخولي على جهازي الخاص</label><button id="studentPasswordLogin" type="submit">دخول</button><details id="studentPasswordOptions"><summary>خيارات الدخول الأخرى</summary><button id="studentReset" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">نسيت كلمة المرور</button><button id="studentCreate" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">تسجيل طالب جديد / استكمال الطلب</button><button id="studentSend" type="button" hidden style="background:#e6f3ed;color:#10564b;margin-top:8px">إكمال رابط دخول سابق</button></details></form><p id="studentStatus" role="status">أدخل بريدك المدرسي وكلمة مرور حساب الطالب لعرض جميع المواد.</p><button id="studentSignOut" hidden>تسجيل الخروج</button></div><div id="studentCards"></div></section>
+<style>.student-credential-notice{background:#eef6fc;color:#164e72;border:1px solid #cfe4f3;border-right:4px solid #2482b6;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.8;text-align:right}
+.sx-history{background:#fff;border-radius:20px;border:1px solid #dce7f0;padding:clamp(14px,3vw,24px);color:#20354a;box-shadow:0 8px 22px #1e3a5510}.sx-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.sx-heading h2{margin:0;color:#1a557d;font-size:clamp(19px,3vw,25px)}.sx-muted{font-size:13px;color:#64788b;line-height:1.7;margin:6px 0;overflow-wrap:anywhere}.sx-count,.sx-subject{font-size:12px;color:#216b95;background:#e8f4fb;font-weight:bold;border-radius:30px;padding:6px 10px;white-space:normal}.sx-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.sx-stat{border-radius:13px;background:#f5f9fc;border:1px solid #dce8f1;padding:13px}.sx-stat small{display:block;font-size:12px;color:#63788a;line-height:1.5}.sx-stat b{font-size:clamp(18px,3vw,26px);display:block;color:#176c99;margin-top:6px}.sx-tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.sx-tools input,.sx-tools select{width:auto;flex:1;min-width:125px;margin:0;padding:10px;border:1px solid #d2e1ec;border-radius:9px;color:#29475c;background:#fff;font:inherit}.sx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.sx-card{border:1px solid #dbe6ed;background:#fff;border-radius:15px;padding:15px;min-width:0}.sx-card-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.sx-card h3{font-size:16px;line-height:1.6;margin:10px 0 4px;overflow-wrap:anywhere}.sx-grade{color:#176e9d;font-size:18px;font-weight:bold;background:#eef6fc;padding:9px 10px;border-radius:10px;white-space:nowrap;direction:ltr}.sx-track{height:7px;border-radius:9px;background:#e9eff5;overflow:hidden}.sx-track i{display:block;height:100%;background:#268cb9;border-radius:9px}.sx-details{border-top:1px solid #e4ebf1;margin-top:12px;padding-top:12px}.sx-details summary{cursor:pointer;font-weight:bold;color:#18658d;padding:8px 0}.sx-answer-count{font-size:13px;font-weight:bold;color:#48637a;line-height:1.8}.sx-question{padding:12px;margin:10px 0;background:#f7f9fc;border:1px solid #e0e8ef;border-right:4px solid #a2b6c6;border-radius:11px;overflow-wrap:anywhere}.sx-question.good{border-right-color:#3e9b77}.sx-question.partial{border-right-color:#d8a34b}.sx-question.bad{border-right-color:#d18484}.sx-question-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;font-size:12px}.sx-status{padding:4px 8px;border-radius:20px;font-weight:bold;background:#e9eef3}.good .sx-status{background:#e4f6ed;color:#1c7856}.partial .sx-status{background:#fff3dc;color:#986719}.bad .sx-status{background:#fce8e8;color:#a54141}.sx-qtext{font-size:14px;line-height:1.8;white-space:pre-wrap}.sx-answer{background:white;border:1px solid #e1e8ef;border-radius:9px;padding:10px;white-space:pre-wrap;line-height:1.8;font-size:14px}.sx-points{color:#1b6a93;display:block;font-size:13px;margin-top:10px}.sx-empty{font-size:14px;color:#667e90;text-align:center;padding:16px}.sx-history [hidden]{display:none!important}
+@media(max-width:720px){.sx-grid{grid-template-columns:1fr}.sx-stat{padding:9px}.sx-card{padding:12px}}
+</style>
+<section id="studentArea" hidden><div id="studentLoginCard" class="studentPrivateCard" style="max-width:600px;margin:25px auto"><h2 id="studentLoginTitle">دخول الطالب</h2><form id="studentLoginForm" autocomplete="off"><div class="student-credential-notice"><strong>تنبيه للطالب:</strong> أدخل بريدك المدرسي الذي يبدأ بحرف s وكلمة المرور الخاصة بحسابك المعتمد في مركز تسجيل الطلاب. لا تستخدم بريد المعلم أو كلمة مروره.</div><label for="studentEmail">البريد الإلكتروني للطالب</label><input id="studentEmail" name="student-school-email" type="email" autocomplete="off" placeholder="s123456@rb.moe.gov.sa" dir="ltr" required><div id="studentPasswordFields"><label for="studentPassword">كلمة مرور الطالب</label><input id="studentPassword" name="student-school-password" type="password" autocomplete="new-password" minlength="8" placeholder="كلمة مرور حساب الطالب المعتمدة"></div><label><input type="checkbox" id="studentRemember"> تذكر دخولي على جهازي الخاص</label><button id="studentPasswordLogin" type="submit">دخول</button><details id="studentPasswordOptions"><summary>خيارات الدخول الأخرى</summary><button id="studentReset" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">نسيت كلمة المرور</button><button id="studentCreate" type="button" style="background:#e6f3ed;color:#10564b;margin-top:8px">تسجيل طالب جديد / استكمال الطلب</button><button id="studentSend" type="button" hidden style="background:#e6f3ed;color:#10564b;margin-top:8px">إكمال رابط دخول سابق</button></details></form><p id="studentStatus" role="status">أدخل بريدك المدرسي وكلمة مرور حساب الطالب لعرض جميع المواد.</p><button id="studentSignOut" hidden>تسجيل الخروج</button></div><div id="studentCards"></div></section>
 <section id="studentAccountDialog" hidden role="dialog" aria-modal="true" aria-labelledby="studentAccountTitle"><div class="studentPrivateCard" style="max-width:490px;width:100%;margin:0"><div class="registryHeader"><h2 id="studentAccountTitle">تعديل بيانات دخول الطالب</h2><button type="button" id="studentAccountClose" class="light">إغلاق</button></div><form id="studentAccountForm"><label for="studentAccountName">اسم الطالب</label><input id="studentAccountName" required dir="rtl"><label for="studentAccountEmail">البريد المعتمد</label><input id="studentAccountEmail" readonly dir="ltr"><label for="studentAccountPassword">كلمة مرور الطالب الجديدة (اختياري)</label><input id="studentAccountPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="يختارها الطالب أو المعلم"><label for="studentAccountConfirm">تأكيد كلمة المرور</label><input id="studentAccountConfirm" type="password" autocomplete="new-password" maxlength="128"><button type="submit" id="studentAccountSave">حفظ</button></form><p id="studentAccountMessage" role="status"></p></div></section>
 <style>
 html[data-route="exam"] body{background:#f1f5fb;color:#172033}
@@ -151,10 +155,11 @@ html[data-route="exam"] body>header p{color:#dbeafe}
 <section id="examArea" hidden>
  <div class="exam-panel" id="examPanel">
   <h2 id="examTitle">🎓 تسجيل دخول الطالب</h2><p id="examTeacher"></p>
-  <form id="examLoginForm">
+  <form id="examLoginForm" autocomplete="off">
+   <div class="student-credential-notice"><strong>تنبيه للطالب:</strong> استخدم بريدك المدرسي الذي يبدأ بحرف s وكلمة المرور المعتمدة في بوابة تسجيل الطلاب. لا تستخدم بيانات حساب المعلم.</div>
    <div class="exam-alert">⚠️ تنبيه هام: يتم رصد مغادرة شاشة الاختبار أو تحديث الصفحة أو إيقافه، ويُسجل الخروج لدى المعلم. يستمر وقت الاختبار عند الخروج، ولا يمكن تعديل الإجابات بعد الاعتماد.</div>
-   <label for="examEmail">البريد الإلكتروني المدرسي المعتمد</label><input id="examEmail" type="email" autocomplete="username" required placeholder="sxxxxxxx@rb.moe.gov.sa" dir="ltr">
-   <div id="examPasswordWrap"><label for="examPassword">كلمة مرور الطالب المعتمدة في مركز التسجيل</label><input id="examPassword" type="password" autocomplete="current-password" required></div>
+   <label for="examEmail">البريد الإلكتروني المدرسي المعتمد</label><input id="examEmail" name="examinee-school-email" type="email" autocomplete="off" required placeholder="sxxxxxxx@rb.moe.gov.sa" dir="ltr">
+   <div id="examPasswordWrap"><label for="examPassword">كلمة مرور الطالب المعتمدة في مركز التسجيل</label><input id="examPassword" name="examinee-school-password" type="password" autocomplete="new-password" required placeholder="كلمة مرور الطالب الخاصة بك"></div>
    <button id="examEnter" type="submit" disabled>🚀 دخول وبدء الاختبار</button>
   </form>
   <p id="examMessage" role="status" aria-live="polite"></p><button id="examSwitch" type="button" hidden>تبديل حساب الطالب</button>
@@ -225,7 +230,7 @@ function openModule(id){
  if(ctx.role==='teacher')source=source.replaceAll('__PORTAL_CURRENT_NAME__',safeLabel(ctx.name)||'المعلم').replaceAll('__PORTAL_CURRENT_SUBJECT__',safeLabel(ctx.subject)||'المادة');
  el('main').hidden=true;el('workspaceArea').hidden=false;el('frame').srcdoc=source;revealRoute();
 }
-function reset(){closeTeacherProgress();stopExamResultSync();el("roleSwitch").hidden=true;closeSchoolAdmin();el("schoolAdminButton").hidden=true;stopSubjectIndex();closeStudentAccount(true);registryClose();el('reportOverlay').hidden=true;el('reportFrame').removeAttribute('srcdoc');clearFrame();window.__PORTAL_CONTEXT=null;el('main').hidden=directTeacherCard;el('dashboard').hidden=true;el('nav').hidden=true;el('login').hidden=false;el('heading').textContent=directTeacherCard?'بطاقة الطالب':'بوابة المعلمين الموحدة';el('identity').textContent=directTeacherCard?'جاري التحقق من الجلسة...':'منصة تعليمية موحدة للمعلمين';}
+function reset(){closeTeacherProgress();stopStudentExamHistorySync();stopExamResultSync();el("roleSwitch").hidden=true;closeSchoolAdmin();el("schoolAdminButton").hidden=true;stopSubjectIndex();closeStudentAccount(true);registryClose();el('reportOverlay').hidden=true;el('reportFrame').removeAttribute('srcdoc');clearFrame();window.__PORTAL_CONTEXT=null;el('main').hidden=directTeacherCard;el('dashboard').hidden=true;el('nav').hidden=true;el('login').hidden=false;el('heading').textContent=directTeacherCard?'بطاقة الطالب':'بوابة المعلمين الموحدة';el('identity').textContent=directTeacherCard?'جاري التحقق من الجلسة...':'منصة تعليمية موحدة للمعلمين';}
 for(const button of document.querySelectorAll('[data-module]'))button.onclick=()=>openModule(button.dataset.module);
 el('home').onclick=()=>{if(params.get('teacherEdit')==='1'){location.replace(BASE+'?teacher='+encodeURIComponent(window.__PORTAL_CONTEXT.email));return;}window.__PORTAL_CONTEXT?.role==='admin'?openModule('admin'):showHome();};
 el('logout').onclick=async()=>{reset();await auth.signOut();};
@@ -295,7 +300,7 @@ async function start(){
  window.__PORTAL_CONTEXT=Object.freeze(ctx);
  el('roleSwitch').hidden=!isDualRoleIdentity(user);
  el('roleSwitch').textContent=ctx.role==='admin'?'بوابتي كمعلم':'لوحة المشرف';
- if(ctx.role==='teacher'){startSubjectIndex(ctx);try{window.startExamResultSync();}catch(e){console.warn('Exam sync startup',e.code||e.message);}}
+ if(ctx.role==='teacher'){startSubjectIndex(ctx);try{startStudentExamHistorySync(ctx);}catch(e){console.warn('Student history sync startup',e.code||e.message);}try{window.startExamResultSync();}catch(e){console.warn('Exam sync startup',e.code||e.message);}}
  el('login').hidden=true;el('nav').hidden=false;el('schoolAdminButton').hidden=ctx.role!=='admin';el('registryButton').textContent=ctx.role==='admin'?'سجل الطلاب المركزي':'استدعاء الطلاب';
  if(ctx.role==='admin'){el('heading').textContent='لوحة المشرف';el('identity').textContent='إدارة حسابات المعلمين';openModule('admin');}
  else{
@@ -529,7 +534,7 @@ window.teacherSaveReviewedExam=async function(id,serialized){
   if(score>Number(d.total)+0.000001)throw Error('مجموع الدرجات يتجاوز الدرجة النهائية.');
   const shared=id.match(/^shared_([a-f0-9]{64})_([a-zA-Z0-9_-]+)$/);let receipt=null;
   if(shared){const email=String(d.email||'').toLowerCase().trim();if(!validEmail(email))throw Error('بريد الطالب غير صالح.');receipt=await tx.get(ws.collection('exam_publications').doc(shared[1]).collection('submissions').doc(email));if(!receipt.exists||receipt.data().uid!==shared[2]||receipt.data().processed!==true)throw Error('تعذر التحقق من سجل التسليم.');}
-  const patch={score,answers,sections};tx.update(ref,patch);if(receipt)tx.update(receipt.ref,{result:{score,total:d.total,exitCount:Number(d.exitCount)||0}});return {old:d,patch,shared:!!shared};
+  const patch={score,answers,sections};const projection=studentExamProjection({...d,...patch},ctx);tx.update(ref,patch);if(projection)tx.set(ws.collection('student_exam_reports').doc(id),{...projection,fingerprint:await examDigest(JSON.stringify(projection))});if(receipt)tx.update(receipt.ref,{result:{score,total:d.total,exitCount:Number(d.exitCount)||0}});return {old:d,patch,shared:!!shared};
  });
  if(!updated.shared){try{const root=ctx.rtdb.ref('teachers_data/'+ctx.key+'/exam_results'),snap=await timeout(root.once('value')),old=updated.old,candidates=[];snap.forEach(s=>{const d=s.val(),a=pgTime(d.time),b=pgTime(old.time);if(String(d.email||'').trim().toLowerCase()===String(old.email||'').trim().toLowerCase()&&d.model_id===old.model_id&&Number(d.score)===Number(old.score)&&Number(d.total)===Number(old.total)&&a&&b&&Math.abs(a-b)<60000)candidates.push(s.key);});if(candidates.length===1&&window.__PORTAL_CONTEXT===ctx)await timeout(root.child(candidates[0]).update(updated.patch));else return {warning:'حُفظت الدرجة في Firestore؛ لم يُعثر على نسخة قديمة مطابقة بشكل مؤكد.'};}catch(e){return {warning:'حُفظت الدرجة في Firestore؛ تعذر تحديث النسخة القديمة.'};}}
  return {score:updated.patch.score};
@@ -877,9 +882,87 @@ function renderStudentCard(host,student,grades,attendance,behaviorPages=[]){
  }
 }
 
+// Publish only the student's own graded answers; the model answer key stays private.
+function studentExamProjection(d,ctx){
+ const email=String(d.email||'').trim().toLowerCase(),total=Number(d.total),score=Number(d.score);
+ if(!schoolStudentEmail(email)||!Number.isFinite(total)||total<=0||!Number.isFinite(score)||score<0||score>total)return null;
+ const format=v=>typeof v==='object'&&v!==null?Object.keys(v).sort((a,b)=>Number(a)-Number(b)).map(k=>String(v[k]??'')).join(' | '):String(v??'');
+ const answers=(Array.isArray(d.answers)?d.answers:[]).slice(0,100).map(a=>{
+  const max=Number(a.maxScore??1),earned=Number(a.earnedScore??a.gotScore??(a.isCorrect?max:0));
+  return {question:examText(a.qText||a.q||'سؤال',2500),type:examText(a.qType||'سؤال',80),answer:examText(format(a.studentAns),2000),max:Number.isFinite(max)&&max>0?max:0,earned:Number.isFinite(earned)&&earned>=0&&earned<=max?earned:0};
+ });
+ return {email,subject:examText(d.subject||ctx.subject||'مادة دراسية',120),teacherName:examText(ctx.name||'المعلم',120),model:examText(d.model_id||'اختبار',180),score,total,time:pgTime(d.time||d.date)||0,answers};
+}
+let studentExamSyncStop=null;
+function stopStudentExamHistorySync(){if(studentExamSyncStop){studentExamSyncStop();studentExamSyncStop=null;}}
+function startStudentExamHistorySync(ctx){
+ stopStudentExamHistorySync();const ws=teacherWriteWorkspace(),source=ws.collection('alkfaeat_results'),target=ws.collection('student_exam_reports');
+ let alive=true,working=false,dirty=false,desired=null,known=null,retry=null;
+ const current=()=>alive&&window.__PORTAL_CONTEXT===ctx&&auth?.currentUser?.uid===ctx.uid;
+ async function reconcile(){
+  if(!current()||!desired)return;if(working){dirty=true;return;}working=true;dirty=false;
+  try{
+   if(!known){const snap=await timeout(target.get({source:'server'}));if(!current())return;known=new Map(snap.docs.map(d=>[d.id,d.data().fingerprint||'']));}
+   const snapshot=desired,ops=[];
+   for(const [id,data] of snapshot){
+    if(!current())return;const projection=studentExamProjection(data,ctx);if(!projection)continue;
+    const fingerprint=await examDigest(JSON.stringify(projection));if(known.get(id)!==fingerprint)ops.push({id,data:{...projection,fingerprint}});
+   }
+   // A removed or invalid record is removed from the student's history too.
+   for(const id of known.keys())if(!snapshot.has(id)||!studentExamProjection(snapshot.get(id),ctx))ops.push({id,data:null});
+   for(let i=0;i<ops.length&&current()&&snapshot===desired;i+=8){
+    const batch=fsDb.batch(),group=ops.slice(i,i+8);
+    for(const op of group){const ref=target.doc(op.id);if(op.data)batch.set(ref,op.data);else batch.delete(ref);}
+    await timeout(batch.commit());for(const op of group){if(op.data)known.set(op.id,op.data.fingerprint);else known.delete(op.id);}
+   }
+  }catch(e){known=null;console.warn('Student exam history sync',e.code||e.message);if(current()){clearTimeout(retry);retry=setTimeout(reconcile,20000);}}
+  finally{working=false;if(current()&&dirty)reconcile();}
+ }
+ const off=source.onSnapshot({includeMetadataChanges:true},snap=>{if(!current()||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;desired=new Map(snap.docs.map(d=>[d.id,d.data()]));reconcile();},e=>console.warn('Student exam history source',e.code||e.message));
+ studentExamSyncStop=()=>{alive=false;clearTimeout(retry);off();};
+}
+function buildStudentExamHistory(root,make,alive){
+ const section=make('section','sx-history'),head=make('div','sx-heading'),title=make('div'),count=make('span','sx-count','0 اختبار');title.append(make('h2','','اختباراتي ونتائجي'),make('p','sx-muted','سجل الاختبارات المعتمدة في جميع المواد.'));head.append(title,count);
+ const metrics=make('div','sx-metrics'),tools=make('div','sx-tools'),subject=make('select'),search=make('input'),grid=make('div','sx-grid'),empty=make('p','sx-empty','جاري تحميل سجل الاختبارات…');
+ search.type='search';search.placeholder='بحث باسم الاختبار أو المعلم';search.setAttribute('aria-label','البحث في الاختبارات');subject.setAttribute('aria-label','المادة الدراسية');tools.append(subject,search);section.append(head,metrics,tools,grid,empty);root.append(section);
+ const states=new Map();
+ const options=(rows)=>{const selected=subject.value;subject.replaceChildren();for(const name of ['جميع المواد',...new Set(rows.map(r=>r.subject||'مادة دراسية'))].sort((a,b)=>a==='جميع المواد'?-1:b==='جميع المواد'?1:a.localeCompare(b,'ar'))){const opt=make('option','',name);opt.value=name;subject.append(opt);}if([...subject.options].some(o=>o.value===selected))subject.value=selected;};
+ const stat=(label,value)=>{const box=make('div','sx-stat');box.append(make('small','',label),make('b','',value));return box;};
+ const date=t=>t?new Date(t).toLocaleString('ar-SA-u-ca-gregory',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}):'التاريخ غير متاح';
+ const percent=r=>r.total>0?Math.round(r.score/r.total*100):0;
+ function render(){
+  if(!alive())return;const all=[...states.values()].flatMap(t=>t.rows).sort((a,b)=>(b.time||0)-(a.time||0));const loading=[...states.values()].some(x=>!x.ready),error=[...states.values()].some(x=>x.error);
+  count.textContent=all.length+' اختبار';options(all);const query=search.value.trim().toLowerCase(),rows=all.filter(r=>(subject.value==='جميع المواد'||r.subject===subject.value)&&[r.model,r.teacherName,r.subject].join(' ').toLowerCase().includes(query));
+  metrics.replaceChildren(stat('الاختبارات المكتملة',all.length),stat('المتوسط التراكمي',all.length?Math.round(all.reduce((s,r)=>s+r.score,0)/all.reduce((s,r)=>s+r.total,0)*100)+'%':'—'),stat('أعلى نتيجة',all.length?Math.max(...all.map(percent))+'%':'—'));
+  grid.replaceChildren();
+  for(const r of rows){
+   const card=make('article','sx-card'),meta=make('div','sx-card-head'),info=make('div'),mark=make('div','sx-grade',r.score+' / '+r.total);info.append(make('span','sx-subject',r.subject),make('h3','',r.model),make('p','sx-muted',r.teacherName+' • '+date(r.time)));meta.append(info,mark);card.append(meta);
+   const bar=make('div','sx-track'),fill=make('i');fill.style.width=Math.max(0,Math.min(100,percent(r)))+'%';bar.append(fill);card.append(bar,make('p','sx-muted','نسبة الإنجاز '+percent(r)+'%'));
+   const detail=make('details','sx-details'),summary=make('summary','','عرض إجاباتي والتصحيح');detail.append(summary);
+   if(!r.answers?.length)detail.append(make('p','sx-muted','لم تُحفظ تفاصيل الإجابات لهذا الاختبار.'));
+   else{
+    const full=r.answers.filter(a=>a.max>0&&a.earned===a.max).length,partial=r.answers.filter(a=>a.earned>0&&a.earned<a.max).length,wrong=r.answers.filter(a=>a.earned===0).length;
+    detail.append(make('p','sx-answer-count','صحيحة: '+full+' | جزئية: '+partial+' | دون درجة: '+wrong));
+    r.answers.forEach((a,i)=>{const state=a.max>0&&a.earned===a.max?'good':a.earned>0?'partial':'bad',box=make('div','sx-question '+state),top=make('div','sx-question-head');top.append(make('b','','السؤال '+(i+1)+' · '+a.type),make('span','sx-status',state==='good'?'صحيحة':state==='partial'?'صحيحة جزئيًا':'غير صحيحة / دون درجة'));box.append(top,make('p','sx-qtext',a.question),make('small','sx-muted','إجابتي'),make('div','sx-answer',a.answer||'لم تتم الإجابة'),make('b','sx-points','الدرجة: '+a.earned+' / '+a.max));detail.append(box);});
+   }
+   card.append(detail);grid.append(card);
+  }
+  empty.hidden=rows.length>0&&!loading&&!error;empty.textContent=loading?'جاري تحميل الاختبارات…':error?'تعذر تحميل بعض الاختبارات، حدّث الصفحة وحاول مجددًا.':all.length?'لا توجد اختبارات مطابقة للبحث.':'لم تظهر نتائج اختبارات معتمدة بعد. ستظهر بعد مزامنة المعلم.';
+ }
+ subject.onchange=search.oninput=render;
+ function add(uid,ws,email){
+  if(states.has(uid))return;const state={rows:[],ready:false,error:false,off:null};states.set(uid,state);
+  state.off=ws.collection('student_exam_reports').where('email','==',email).onSnapshot({includeMetadataChanges:true},snap=>{if(!alive()||states.get(uid)!==state||snap.metadata.fromCache)return;state.rows=snap.docs.map(d=>d.data()).filter(r=>r.email===email&&Number.isFinite(r.score)&&Number.isFinite(r.total)&&r.total>0);state.ready=true;state.error=false;render();},()=>{if(!alive()||states.get(uid)!==state)return;state.rows=[];state.ready=true;state.error=true;render();});render();
+ }
+ function drop(uid){const t=states.get(uid);if(t){t.off?.();states.delete(uid);render();}}
+ function close(){for(const t of states.values())t.off?.();states.clear();}
+ render();return {add,drop,close};
+}
+
 async function studentIdentityAllowed(user){
  if(!user||!user.email)return false;
  const email=user.email.toLowerCase();
+ if(!schoolStudentEmail(email))return false;
  try{const central=await studentDb.collection('all_global_students').doc(email).get({source:'server'});return central.exists&&central.data().email===email&&(!central.data().approvedUid||central.data().approvedUid===user.uid);}catch(e){return false;}
 }
 async function loadMyStudent(user){
@@ -901,6 +984,8 @@ async function loadMyStudent(user){
   const sub=make('p','su-sub','اختر المادة لعرض بطاقة المتابعة الكاملة.');overview.append(sub);
   const grid=make('div','su-grid');overview.append(grid);const message=make('p','su-empty','جاري البحث عن المواد المسجلة...');overview.append(message);
   const detail=make('section','su-detail');detail.hidden=true;root.append(overview,detail);
+  const examHistory=buildStudentExamHistory(root,make,alive);studentWatch.push(()=>examHistory.close());
+  const examShortcut=make('button','su-back','اختباراتي ونتائجي ↓');examShortcut.type='button';examShortcut.onclick=()=>root.querySelector('.sx-history')?.scrollIntoView({behavior:'smooth',block:'start'});overview.insertBefore(examShortcut,grid);
   const teachers=new Map(),cards=new Map(),fallback=new Map();let selected=null,logsOff=null,dirReady=false,dirError=false,autoSelected=false;
   const validUid=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
   const preferredUid=params.get('tid'),preferredStudent=params.get('student');
@@ -962,10 +1047,10 @@ async function loadMyStudent(user){
   }
   function reconcile(entries){
    if(!alive())return;const wanted=new Map(fallback);for(const d of entries)if(validUid(d.id)&&d.data().uid===d.id)wanted.set(d.id,d.data());
-   for(const [uid,t] of teachers)if(!wanted.has(uid)){t.off?.();for(const c of t.cards.values())dropCard(c);teachers.delete(uid);}
+   for(const [uid,t] of teachers)if(!wanted.has(uid)){t.off?.();for(const c of t.cards.values())dropCard(c);teachers.delete(uid);examHistory.drop(uid);}
    for(const [uid,meta] of wanted){
     if(teachers.has(uid)){teachers.get(uid).meta=meta;continue;}
-    const ws=studentDb.collection('teacher_workspaces').doc(uid),t={uid,meta,ws,cards:new Map(),ready:false,off:null};teachers.set(uid,t);
+    const ws=studentDb.collection('teacher_workspaces').doc(uid),t={uid,meta,ws,cards:new Map(),ready:false,off:null};teachers.set(uid,t);examHistory.add(uid,ws,email);
     // Even stale directory entries must pass the live roster and account authorization.
     t.off=ws.collection('attendance_students').where('email','==',email).onSnapshot({includeMetadataChanges:true},snap=>{
      if(!alive()||teachers.get(uid)!==t||snap.metadata.fromCache)return;
@@ -987,16 +1072,16 @@ async function loadMyStudent(user){
 }
 
 async function startStudent(){
- el('main').hidden=true;el('studentArea').hidden=false;el('heading').textContent='بوابة الطالب الموحدة';el('identity').textContent='حساب واحد لجميع المواد الدراسية';revealRoute();
+ el('studentLoginForm').reset();el('studentEmail').value='';el('studentPassword').value='';el('main').hidden=true;el('studentArea').hidden=false;el('heading').textContent='بوابة الطالب الموحدة';el('identity').textContent='حساب واحد لجميع المواد الدراسية';revealRoute();
  try{
   const studentApp=firebase.initializeApp(cfg,'student-access');studentAuth=studentApp.auth();studentDb=studentApp.firestore();
   let remember=false;try{remember=localStorage.getItem('malmen_student_remember')==='1';}catch(e){}el('studentRemember').checked=remember;
   const setStudentPersistence=async()=>{const save=el('studentRemember').checked;try{localStorage.setItem('malmen_student_remember',save?'1':'0');}catch(e){}await studentAuth.setPersistence(save?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);};
   await setStudentPersistence();
   const isLink=studentAuth.isSignInWithEmailLink(location.href);
-  async function complete(email){await studentAuth.signInWithEmailLink(email,location.href);try{localStorage.removeItem('malmen_student_email_for_link');}catch(e){}history.replaceState(null,'',studentReturnUrl());}
+  async function complete(email){if(!schoolStudentEmail(email))throw Error('استخدم بريد الطالب المدرسي.');await studentAuth.signInWithEmailLink(email,location.href);try{localStorage.removeItem('malmen_student_email_for_link');}catch(e){}history.replaceState(null,'',studentReturnUrl());}
   const emailLinkAction=async e=>{
-   e.preventDefault();const email=el('studentEmail').value.trim().toLowerCase();if(!validEmail(email)){studentStatus('أدخل بريدًا صحيحًا.');return;}
+   e.preventDefault();const email=el('studentEmail').value.trim().toLowerCase();if(!schoolStudentEmail(email)){studentStatus('أدخل بريد الطالب المدرسي الذي يبدأ بحرف s.');return;}
    el('studentSend').disabled=true;
    try{
     await setStudentPersistence();
@@ -1007,7 +1092,7 @@ async function startStudent(){
   let studentPasswordPending=false;
   async function passwordAction(kind){
    const email=el('studentEmail').value.trim().toLowerCase(),password=el('studentPassword').value;
-   if(!validEmail(email)){studentStatus('أدخل بريدك المدرسي الصحيح.');return;}
+   if(!schoolStudentEmail(email)){el('studentPassword').value='';studentStatus('أدخل بريد الطالب المدرسي الذي يبدأ بحرف s، وليس بريد المعلم.');return;}
    if(kind!=='reset'&&password.length<8){studentStatus('أدخل كلمة مرور خاصة بك من 8 أحرف على الأقل.');return;}
    studentPasswordPending=true;for(const id of ['studentPasswordLogin','studentCreate','studentReset','studentSend'])el(id).disabled=true;
    try{
@@ -1032,7 +1117,7 @@ async function startStudent(){
    if(email){try{await complete(email);}catch(err){studentStatus('أدخل البريد الذي وصله الرابط لإكمال التحقق.');}}
    else studentStatus('أدخل نفس البريد الذي وصله رابط التحقق.');
   }
-  studentAuth.onAuthStateChanged(user=>{if(studentPasswordPending)return;if(user)loadMyStudent(user);else{clearStudentWatch();el('studentLoginForm').hidden=false;el('studentSignOut').hidden=true;el('studentLoginTitle').textContent='دخول الطالب';el('studentLoginCard').classList.remove('fc-verified');}});
+  studentAuth.onAuthStateChanged(async user=>{if(studentPasswordPending)return;if(user&&!schoolStudentEmail(String(user.email||'').toLowerCase())){await studentAuth.signOut();el('studentEmail').value='';el('studentPassword').value='';studentStatus('هذه بوابة الطالب؛ أدخل بريدك المدرسي وكلمة مرور الطالب.');return;}if(user)loadMyStudent(user);else{clearStudentWatch();el('studentLoginForm').hidden=false;el('studentEmail').value='';el('studentPassword').value='';el('studentSignOut').hidden=true;el('studentLoginTitle').textContent='دخول الطالب';el('studentLoginCard').classList.remove('fc-verified');}});
  }catch(err){studentStatus('تعذر تهيئة دخول الطالب: '+(err.code||err.message));}
 }
 
@@ -1452,7 +1537,11 @@ window.startExamResultSync=function(onStatus){
     if(!alive())throw Error('تغيرت جلسة المعلم.');
     const current=await tx.get(doc.ref),existing=await tx.get(resultRef);
     if(!current.exists||current.data().processed===true)return;
-    if(!existing.exists)tx.set(resultRef,record);
+    if(!existing.exists){
+     tx.set(resultRef,record);
+     const projection=studentExamProjection({...record,time:data.submittedAt||0},ctx);
+     if(projection)tx.set(ws.collection('student_exam_reports').doc(id),{...projection,fingerprint:await examDigest(JSON.stringify(projection))});
+    }
     const grade=existing.exists?existing.data():grading;
     tx.update(doc.ref,{processed:true,result:{score:grade.score,total:grade.total,exitCount:exitLogs.length}});
    });
@@ -1503,12 +1592,13 @@ async function startSharedExam(){
   }
  }
  function reset(){clearInterval(timer);active=null;el('examForm').hidden=true;el('examQuestions').replaceChildren();el('examLoginForm').hidden=false;el('examSwitch').hidden=!ea?.currentUser;inputs=[];cards=[];if(receiptOff){receiptOff();receiptOff=null;}el('examResult').hidden=true;}
- function syncSession(user){
+ async function syncSession(user){
+  if(user&&!schoolStudentEmail(String(user.email||'').toLowerCase())){if(active)reset();await ea.signOut();el('examEmail').value='';el('examPassword').value='';msg('استخدم حساب الطالب فقط، وليس حساب المعلم.',true);return;}
   if(active&&active.uid!==user?.uid)reset();
   const email=user?.email?.trim().toLowerCase()||'';
   el('examEnter').disabled=busy;el('examEmail').readOnly=!!email;
   if(email){el('examEmail').value=email;el('examPasswordWrap').hidden=true;el('examPassword').required=false;el('examSwitch').hidden=!!active;}
-  else{el('examEmail').value='';el('examPasswordWrap').hidden=false;el('examPassword').required=true;el('examSwitch').hidden=true;}
+  else{el('examEmail').value='';el('examPassword').value='';el('examPasswordWrap').hidden=false;el('examPassword').required=true;el('examSwitch').hidden=true;}
  }
  function currentAnswers(){return inputs.map(x=>x.get().slice(0,12000));}
  function saveDraft(){if(!active)return;const d=getLocal(active.uid);d.running=true;d.answers=currentAnswers();putLocal(active.uid,d);}
@@ -1563,12 +1653,12 @@ async function startSharedExam(){
  }
  function watchReceipt(sub){
   if(receiptOff)receiptOff();el('examResult').hidden=false;el('examResult').textContent='✅ تم استلام إجاباتك. نتيجتك ستظهر هنا بعد تصحيح المعلم ومزامنة التحليلات.';
-  receiptOff=sub.onSnapshot(s=>{const d=s.data();if(!d)return;if(d.processed===true&&typeof d.result?.score==='number'){el('examResult').textContent='🎉 تم اعتماد النتيجة — درجتك: '+d.result.score+' من '+d.result.total+' | مرات الخروج: '+(d.result.exitCount||0);}},()=>{});
+  receiptOff=sub.onSnapshot(s=>{const d=s.data();if(!d)return;if(d.processed===true&&typeof d.result?.score==='number'){el('examResult').replaceChildren(make('p','🎉 تم اعتماد النتيجة — درجتك: '+d.result.score+' من '+d.result.total+' | مرات الخروج: '+(d.result.exitCount||0)));const link=make('a','عرض سجل اختباراتي في بوابة الطالب');link.href=BASE+'?portal=student';link.style.display='block';el('examResult').append(link);}},()=>{});
  }
  async function enter(){
   if(busy)return;busy=true;el('examEnter').disabled=true;msg('جاري التحقق من تسجيلك لدى المعلم...');
   try{
-   const email=el('examEmail').value.trim().toLowerCase();if(!validEmail(email))throw Error('أدخل بريدك الصحيح.');
+   const email=el('examEmail').value.trim().toLowerCase();if(!schoolStudentEmail(email)){el('examPassword').value='';throw Error('أدخل بريد الطالب المدرسي الذي يبدأ بحرف s، وليس بريد المعلم.');}
    let user=ea.currentUser;
    if(!user||user.email.toLowerCase()!==email){if(!el('examPassword').value)throw Error('أدخل كلمة مرور حساب الطالب.');await ea.setPersistence(firebase.auth.Auth.Persistence.SESSION);user=(await ea.signInWithEmailAndPassword(email,el('examPassword').value)).user;}
    const sub=ref().collection('submissions').doc(email),prior=await sub.get({source:'server'});
